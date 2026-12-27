@@ -35,6 +35,10 @@ conecta el teclado directamente por USB y pon el selector en `OFF`.
 
 ## Ejecutable portable para Windows
 
+Las versiones publicadas están disponibles en
+[GitHub Releases](https://github.com/MikeMoralesDEV/unofficial-8bitdo-retro-keyboard-configurator/releases/latest).
+Descarga el `.exe` directamente o el `.zip` portable que incluye la documentación.
+
 Puedes generar un ejecutable que incluye Python, `hidapi` y la interfaz web.
 No necesita instalar Python en el equipo donde se vaya a ejecutar:
 
