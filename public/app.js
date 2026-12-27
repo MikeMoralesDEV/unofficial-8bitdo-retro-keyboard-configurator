@@ -60,7 +60,7 @@ for (let i = 0x04; i <= 0x73; i++) {
 
 let device = null;
 let pending = null;
-let state = { profile: "", mappings: {}, macros: [] };
+let state = { profile: "", mappings: {}, macros: [], macroKeys: [] };
 let loadedProfile = null;
 let currentLanguage = "es";
 const $ = (id) => document.getElementById(id);
@@ -330,7 +330,11 @@ const IMAGE_KEY_ZONES = [
 let selectedPhysicalKey = null;
 function visualKeyStatus(key) {
   const mapping = state.mappings[key];
-  const macro = state.macros.some((item) => item.key === parseInt(key, 16));
+  const numericKey = parseInt(key, 16);
+  const macro = state.macroKeys.includes(numericKey) || state.macros.some((item) => {
+    const itemKey = typeof item.key === "number" ? item.key : parseInt(item.key, 16);
+    return itemKey === numericKey;
+  });
   if (mapping === "070000") return "disabled";
   if (macro) return "macro";
   if (mapping) return "mapped";
@@ -551,6 +555,7 @@ $("save-macro").onclick = async () => {
     const name = $("macro-name").value;
     await saveMacro(slot, key, name, steps, Number($("macro-cycles").value));
     state.macros = [...state.macros.filter((macro) => macro.slot !== slot), { slot, key, name, steps }];
+    state.macroKeys = [...new Set([...state.macroKeys.filter((value) => value !== key), key])];
     renderMacros();
     setNotice(t("macroSaved"));
     log(t("macroSavedLog"));
@@ -563,6 +568,7 @@ $("clear-macro").onclick = async () => {
     const key = parseInt($("macro-key").value, 16);
     await saveMacro(slot, key, "", [], 1);
     state.macros = state.macros.filter((macro) => macro.slot !== slot);
+    state.macroKeys = state.macroKeys.filter((value) => value !== key);
     renderMacros();
     log(t("macroCleared"));
   }
