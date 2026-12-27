@@ -36,8 +36,6 @@ def _read_response():
 
 
 def _command(payload):
-    while hid_device.read(33, 0):
-        pass
     hid_device.write([0x52] + _pad(payload))
     return _read_response()
 
