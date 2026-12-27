@@ -124,6 +124,39 @@ def _read_state():
         return {"profile": profile, "mappings": mappings, "macros": []}
 
 
+def _read_macros():
+    _require_device()
+    with hid_lock:
+        _attention()
+        listing = _command([0x82])
+        macros = []
+        for index in range(1, min(len(listing), 9)):
+            key = listing[index]
+            if not key:
+                continue
+            slot = index - 1
+            _attention()
+            name_response = _command([0x84, slot])
+            _attention()
+            value_response = _command([0x86, slot])
+            steps = []
+            for offset in range(2, len(value_response) - 2, 3):
+                if value_response[offset] == 0:
+                    break
+                steps.append({
+                    "type": value_response[offset],
+                    "value": value_response[offset + 1] | (value_response[offset + 2] << 8),
+                })
+            name = _decode_utf16_be(name_response, 4)
+            macros.append({
+                "slot": slot,
+                "key": key if 0x04 <= key <= 0x73 else None,
+                "name": name,
+                "steps": steps,
+            })
+        return macros
+
+
 def _validate_usage(usage):
     if not isinstance(usage, str) or len(usage) != 6:
         raise ValueError("El uso HID debe contener exactamente 3 bytes hexadecimales")
@@ -280,6 +313,12 @@ class AppHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/state":
             try:
                 _json_response(self, 200, _read_state())
+            except Exception as error:
+                _json_response(self, 500, {"error": str(error)})
+            return
+        if self.path == "/api/macros":
+            try:
+                _json_response(self, 200, {"macros": _read_macros()})
             except Exception as error:
                 _json_response(self, 500, {"error": str(error)})
             return

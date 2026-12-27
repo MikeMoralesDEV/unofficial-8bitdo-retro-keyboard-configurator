@@ -249,25 +249,9 @@ function renderMappings() {
 }
 
 async function readMacros() {
-  state.macros = [];
-  state.macroKeys = [];
-  await attention();
-  const list = await command([0x82]);
-  const slots = [];
-  for (let i = 1; i < Math.min(list.length, 9); i++) {
-    if (list[i]) slots.push({ slot: i - 1, key: list[i] >= 0x04 && list[i] <= 0x73 ? list[i] : undefined });
-  }
-  for (const { slot, key } of slots) {
-    await attention(); const nameResponse = await command([0x84, slot]);
-    await attention(); const valueResponse = await command([0x86, slot]);
-    const steps = [];
-    for (let i = 2; i + 2 < valueResponse.length; i += 3) {
-      if (valueResponse[i] === 0) break;
-      steps.push({ type: valueResponse[i], value: valueResponse[i + 1] | (valueResponse[i + 2] << 8) });
-    }
-    state.macros.push({ slot, key, name: decodeUtf16(nameResponse, 4), steps });
-    if (key !== undefined) state.macroKeys.push(key);
-  }
+  const response = await api("/api/macros");
+  state.macros = response.macros || [];
+  state.macroKeys = state.macros.filter((macro) => macro.key !== null && macro.key !== undefined).map((macro) => macro.key);
   renderMacros();
 }
 
