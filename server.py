@@ -50,6 +50,16 @@ def _decode_utf16_be(data, offset):
     return raw.split(b"\x00\x00", 1)[0].decode("utf-16-be", errors="replace")
 
 
+def _decode_utf16_le(data, offset):
+    raw = bytes(data[offset:])
+    end = len(raw)
+    for index in range(0, len(raw) - 1, 2):
+        if raw[index:index + 2] == b"\x00\x00":
+            end = index
+            break
+    return raw[:end].decode("utf-16-le", errors="replace")
+
+
 def _require_device():
     if hid_device is None:
         raise RuntimeError("No hay un teclado conectado al puente HID nativo")
@@ -147,7 +157,7 @@ def _read_macros():
                     "type": value_response[offset],
                     "value": value_response[offset + 1] | (value_response[offset + 2] << 8),
                 })
-            name = _decode_utf16_be(name_response, 4)
+            name = _decode_utf16_le(name_response, 4)
             macros.append({
                 "slot": slot,
                 "key": key if 0x04 <= key <= 0x73 else None,

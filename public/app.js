@@ -566,7 +566,7 @@ $("clear-macro").onclick = async () => {
     const slot = Number($("macro-slot").value);
     const key = parseInt($("macro-key").value, 16);
     await saveMacro(slot, key, "", [], 1);
-    state.macros = state.macros.filter((macro) => macro.slot !== slot);
+    state.macros = state.macros.filter((macro) => macro.key !== key);
     state.macroKeys = state.macroKeys.filter((value) => value !== key);
     renderMacros();
     log(t("macroCleared"));
