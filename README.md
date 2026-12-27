@@ -3,7 +3,7 @@
 > Independent community software. Not affiliated with, endorsed by, sponsored
 > by, or approved by 8BitDo. 8BitDo is a trademark of its respective owner.
 
-Configurador local para **8BitDo Retro Mechanical Keyboard 87/108**. La
+Configurador local para **8BitDo Retro Mechanical Keyboard 87**. La
 interfaz web local usa un puente HID nativo (`hidapi`) para acceder también a
 la colección de configuración que Windows no expone correctamente mediante
 WebHID.
@@ -53,7 +53,7 @@ automáticamente. Conecta el teclado por USB y pulsa **Conectar teclado**.
 ## Soporte actual
 
 - Detección de VID `0x2dc8` y PIDs `0x5200` (Retro 87) y `0x5209`
-  (Retro 108).
+  (Retro 87).
 - Lectura del perfil activo y de mapeos.
 - Remapeo, restauración desde una copia y desactivación (`0x0000`).
 - Lectura y escritura de hasta 8 macros del perfil, con teclas, modificadores,
@@ -109,7 +109,7 @@ JSON contiene el perfil detectado y los remapeos conocidos.
 
 En **Remapeos del perfil**:
 
-1. Selecciona `A / custom 1` (`0x6c`) o `B / custom 2` (`0x6d`).
+1. Selecciona `B / custom 2` (`0x6c`) o `A / custom 1` (`0x6d`).
 2. Selecciona un destino, por ejemplo `Caps Lock`, o escribe directamente el
    uso HID de seis dígitos.
 3. Pulsa **Aplicar remapeo**.

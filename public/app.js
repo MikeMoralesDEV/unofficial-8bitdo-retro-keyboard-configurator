@@ -49,8 +49,8 @@ const PHYSICAL_NAMES = {
   0x67: "Numpad =", 0x68: "F13", 0x69: "F14", 0x6a: "F15", 0x6b: "F16"
 };
 const PHYSICAL = [
-  ["A / custom 1", "6c"],
-  ["B / custom 2", "6d"]
+  ["B / custom 2", "6c"],
+  ["A / custom 1", "6d"]
 ];
 for (let i = 0x04; i <= 0x73; i++) {
   if (i === 0x6c || i === 0x6d) continue;
@@ -68,13 +68,13 @@ const log = (message) => { $("log").textContent = `${new Date().toLocaleTimeStri
 const TRANSLATIONS = {
   es: {
     title: "Configurador no oficial de 8BitDo Retro Keyboard",
-    subtitle: "Configurador local para Retro Mechanical Keyboard 87/108",
+    subtitle: "Configurador local para Retro Mechanical Keyboard 87",
     language: "Idioma", device: "Dispositivo:", vidPid: "VID/PID:", reports: "Informes salida:", profile: "Perfil:",
     connect: "Conectar teclado", disconnect: "Desconectar",
     initialNotice: "Conecta el teclado por USB con el interruptor inalámbrico en OFF.",
     readState: "Leer estado", diagnostics: "Diagnóstico", diagnosticsTitle: "Diagnóstico",
     exportJson: "Exportar JSON", loadJson: "Cargar copia JSON", mappingsTitle: "Remapeos del perfil",
-    customKeys: "Las dos teclas custom del teclado 87 son A = <code>0x6c</code> y B = <code>0x6d</code>.",
+    customKeys: "Las dos teclas custom del teclado 87 son B = <code>0x6c</code> y A = <code>0x6d</code>.",
     physicalKey: "Tecla física", destination: "Destino", hidUsage: "Uso HID hexadecimal",
     applyRemap: "Aplicar remapeo", restoreLoaded: "Restaurar copia cargada", disableKey: "Desactivar tecla",
     macrosTitle: "Macros del perfil", macroFormat: "Formato: <code>CTRL+C, delay:100, CTRL+V</code>. Para repetir una tecla usa <code>DOWN:Z, UP:Z</code>.",
@@ -103,13 +103,13 @@ const TRANSLATIONS = {
   },
   en: {
     title: "Unofficial 8BitDo Retro Keyboard Configurator",
-    subtitle: "Local configurator for Retro Mechanical Keyboard 87/108",
+    subtitle: "Local configurator for Retro Mechanical Keyboard 87",
     language: "Language", device: "Device:", vidPid: "VID/PID:", reports: "Output reports:", profile: "Profile:",
     connect: "Connect keyboard", disconnect: "Disconnect",
     initialNotice: "Connect the keyboard by USB with the wireless switch OFF.",
     readState: "Read state", diagnostics: "Diagnostics", diagnosticsTitle: "Diagnostics",
     exportJson: "Export JSON", loadJson: "Load JSON backup", mappingsTitle: "Profile remappings",
-    customKeys: "The Retro Keyboard 87 custom keys are A = <code>0x6c</code> and B = <code>0x6d</code>.",
+    customKeys: "The Retro Keyboard 87 custom keys are B = <code>0x6c</code> and A = <code>0x6d</code>.",
     physicalKey: "Physical key", destination: "Destination", hidUsage: "HID usage hexadecimal",
     applyRemap: "Apply remapping", restoreLoaded: "Restore loaded copy", disableKey: "Disable key",
     macrosTitle: "Profile macros", macroFormat: "Format: <code>CTRL+C, delay:100, CTRL+V</code>. To repeat a key use <code>DOWN:Z, UP:Z</code>.",
@@ -279,38 +279,37 @@ function renderMacros() {
   renderVisualKeyboard();
 }
 
-const VISUAL_ROWS = [
-  [
-    ["Esc", "29", "wide"], ["F1", "3a"], ["F2", "3b"], ["F3", "3c"], ["F4", "3d"],
-    ["F5", "3e"], ["F6", "3f"], ["F7", "40"], ["F8", "41"], ["F9", "42"], ["F10", "43"],
-    ["F11", "44"], ["F12", "45"], ["PrtSc", "46"], ["ScrLk", "47"], ["Pause", "48"]
-  ],
-  [
-    ["`", "35"], ["1", "1e"], ["2", "1f"], ["3", "20"], ["4", "21"], ["5", "22"], ["6", "23"],
-    ["7", "24"], ["8", "25"], ["9", "26"], ["0", "27"], ["-", "2d"], ["=", "2e"], ["Backspace", "2a", "xwide"]
-  ],
-  [
-    ["Tab", "2b", "wide"], ["Q", "14"], ["W", "1a"], ["E", "08"], ["R", "15"], ["T", "17"],
-    ["Y", "1c"], ["U", "18"], ["I", "0c"], ["O", "12"], ["P", "13"], ["[", "2f"], ["]", "30"], ["\\", "31", "wide"]
-  ],
-  [
-    ["Caps", "39", "xwide"], ["A", "04"], ["S", "16"], ["D", "07"], ["F", "09"], ["G", "0a"],
-    ["H", "0b"], ["J", "0d"], ["K", "0e"], ["L", "0f"], ["Ñ", "31"], [";", "33"], ["'", "34"], ["Enter", "28", "xwide"]
-  ],
-  [
-    ["Shift", "e1", "xxwide"], ["Z", "1d"], ["X", "1b"], ["C", "06"], ["V", "19"], ["B", "05"],
-    ["N", "11"], ["M", "10"], [",", "36"], [".", "37"], ["/", "38"], ["Shift", "e5", "xxwide"]
-  ],
-  [
-    ["Ctrl", "e0", "wide"], ["Win", "e3"], ["Alt", "e2"], ["Space", "2c", "space"],
-    ["Alt", "e6"], ["B", "6d", "custom"], ["A", "6c", "custom"], ["Ctrl", "e4", "wide"],
-    ["←", "50"], ["↓", "51"], ["↑", "52"], ["→", "4f"]
-  ]
-];
-const NUMPAD_KEYS = [
-  ["Num", "53"], ["/", "54"], ["*", "55"], ["-", "56"], ["7", "5f"], ["8", "60"],
-  ["9", "61"], ["+", "57"], ["4", "5c"], ["5", "5d"], ["6", "5e"], ["1", "59"],
-  ["2", "5a"], ["3", "5b"], ["0", "62", "wide"], [".", "63"], ["Enter", "58", "wide"]
+const IMAGE_KEY_ZONES = [
+  ["Esc", "29", 3.5, 25.8, 5.2, 8.4], ["F1", "3a", 13.8, 26.0, 4.5, 8.2], ["F2", "3b", 18.6, 26.0, 4.5, 8.2],
+  ["F3", "3c", 23.3, 26.0, 4.5, 8.2], ["F4", "3d", 28.0, 26.0, 4.5, 8.2], ["F5", "3e", 36.9, 26.0, 4.5, 8.2],
+  ["F6", "3f", 41.6, 26.0, 4.5, 8.2], ["F7", "40", 46.2, 26.0, 4.5, 8.2], ["F8", "41", 50.9, 26.0, 4.5, 8.2],
+  ["F9", "42", 61.0, 26.0, 4.5, 8.2], ["F10", "43", 65.7, 26.0, 4.5, 8.2], ["F11", "44", 70.3, 26.0, 4.5, 8.2],
+  ["F12", "45", 75.0, 26.0, 4.5, 8.2], ["PrtSc", "46", 81.0, 26.0, 5.1, 8.2], ["ScrLk", "47", 87.0, 26.0, 5.1, 8.2],
+  ["Pause", "48", 93.0, 26.0, 5.1, 8.2],
+  ["`", "35", 3.5, 38.0, 4.7, 8.1], ["1", "1e", 8.3, 38.0, 4.7, 8.1], ["2", "1f", 13.1, 38.0, 4.7, 8.1],
+  ["3", "20", 17.9, 38.0, 4.7, 8.1], ["4", "21", 22.7, 38.0, 4.7, 8.1], ["5", "22", 27.5, 38.0, 4.7, 8.1],
+  ["6", "23", 32.3, 38.0, 4.7, 8.1], ["7", "24", 37.1, 38.0, 4.7, 8.1], ["8", "25", 41.9, 38.0, 4.7, 8.1],
+  ["9", "26", 46.7, 38.0, 4.7, 8.1], ["0", "27", 51.5, 38.0, 4.7, 8.1], ["-", "2d", 56.3, 38.0, 4.7, 8.1],
+  ["=", "2e", 61.1, 38.0, 4.7, 8.1], ["Backspace", "2a", 66.0, 38.0, 13.0, 8.1],
+  ["Tab", "2b", 3.5, 48.4, 7.4, 8.1], ["Q", "14", 11.1, 48.4, 4.7, 8.1], ["W", "1a", 15.9, 48.4, 4.7, 8.1],
+  ["E", "08", 20.7, 48.4, 4.7, 8.1], ["R", "15", 25.5, 48.4, 4.7, 8.1], ["T", "17", 30.3, 48.4, 4.7, 8.1],
+  ["Y", "1c", 35.1, 48.4, 4.7, 8.1], ["U", "18", 39.9, 48.4, 4.7, 8.1], ["I", "0c", 44.7, 48.4, 4.7, 8.1],
+  ["O", "12", 49.5, 48.4, 4.7, 8.1], ["P", "13", 54.3, 48.4, 4.7, 8.1], ["[", "2f", 59.1, 48.4, 4.7, 8.1],
+  ["]", "30", 63.9, 48.4, 4.7, 8.1], ["\\", "31", 68.7, 48.4, 9.2, 8.1],
+  ["Caps", "39", 3.5, 58.8, 9.8, 8.1], ["A", "04", 13.5, 58.8, 4.7, 8.1], ["S", "16", 18.3, 58.8, 4.7, 8.1],
+  ["D", "07", 23.1, 58.8, 4.7, 8.1], ["F", "09", 27.9, 58.8, 4.7, 8.1], ["G", "0a", 32.7, 58.8, 4.7, 8.1],
+  ["H", "0b", 37.5, 58.8, 4.7, 8.1], ["J", "0d", 42.3, 58.8, 4.7, 8.1], ["K", "0e", 47.1, 58.8, 4.7, 8.1],
+  ["L", "0f", 51.9, 58.8, 4.7, 8.1], ["Ñ", "31", 56.7, 58.8, 4.7, 8.1], [";", "33", 61.5, 58.8, 4.7, 8.1],
+  ["'", "34", 66.3, 58.8, 4.7, 8.1], ["Enter", "28", 71.2, 58.8, 13.8, 8.1],
+  ["Shift", "e1", 3.5, 69.2, 13.2, 8.1], ["Z", "1d", 16.9, 69.2, 4.7, 8.1], ["X", "1b", 21.7, 69.2, 4.7, 8.1],
+  ["C", "06", 26.5, 69.2, 4.7, 8.1], ["V", "19", 31.3, 69.2, 4.7, 8.1], ["B", "05", 36.1, 69.2, 4.7, 8.1],
+  ["N", "11", 40.9, 69.2, 4.7, 8.1], ["M", "10", 45.7, 69.2, 4.7, 8.1], [",", "36", 50.5, 69.2, 4.7, 8.1],
+  [".", "37", 55.3, 69.2, 4.7, 8.1], ["/", "38", 60.1, 69.2, 4.7, 8.1], ["Shift", "e5", 64.9, 69.2, 18.0, 8.1],
+  ["Ctrl", "e0", 3.5, 79.6, 6.2, 8.1], ["Win", "e3", 10.3, 79.6, 5.3, 8.1], ["Alt", "e2", 16.2, 79.6, 5.5, 8.1],
+  ["Space", "2c", 22.2, 79.6, 31.4, 8.1], ["Alt", "e6", 54.9, 79.6, 5.2, 8.1],
+  ["B", "6c", 60.7, 79.6, 5.6, 8.1], ["A", "6d", 66.9, 79.6, 5.6, 8.1], ["Ctrl", "e4", 73.4, 79.6, 5.5, 8.1],
+  ["←", "50", 80.0, 79.6, 5.5, 8.1], ["↓", "51", 86.0, 79.6, 5.5, 8.1], ["→", "4f", 92.0, 79.6, 5.5, 8.1],
+  ["↑", "52", 86.0, 66.0, 5.5, 8.1]
 ];
 let selectedPhysicalKey = null;
 function visualKeyStatus(key) {
@@ -327,58 +326,28 @@ function selectVisualKey(key) {
   $("macro-key").value = key;
   const label = PHYSICAL.find(([, value]) => value === key)?.[0] || `0x${key}`;
   $("keyboard-status").textContent = `${t("selectedKey")}: ${label} (0x${key})`;
-  document.querySelectorAll(".visual-key.selected").forEach((item) => item.classList.remove("selected"));
-  document.querySelector(`.visual-key[data-key="${key}"]`)?.classList.add("selected");
+  document.querySelectorAll(".keyboard-hotspot.selected").forEach((item) => item.classList.remove("selected"));
+  document.querySelector(`.keyboard-hotspot[data-key="${key}"]`)?.classList.add("selected");
 }
 function renderVisualKeyboard() {
   const root = $("visual-keyboard");
   if (!root) return;
-  root.innerHTML = "";
-  const top = document.createElement("div");
-  top.className = "keyboard-top";
-  top.innerHTML = `
-    <span class="keyboard-brand">8BitDo <small>RETRO KEYBOARD</small></span>
-    <span class="keyboard-controls"><b>BT</b><b>OFF</b><b>2.4</b><b>VOL</b></span>
-    <span class="keyboard-grille"></span>
-    <span class="keyboard-mode"><b>CAPS</b><b>MACRO</b><b class="power-dot">POWER</b></span>
-  `;
-  root.appendChild(top);
-  const body = document.createElement("div");
-  body.className = "keyboard-body";
-  for (const row of VISUAL_ROWS) {
-    const rowElement = document.createElement("div");
-    rowElement.className = "keyboard-row";
-    for (const [label, key, size = ""] of row) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `visual-key ${size} ${key === "6c" || key === "6d" ? "custom-key" : ""} ${visualKeyStatus(key)}`.trim();
-      button.dataset.key = key;
-      button.textContent = label;
-      button.title = `${label} · 0x${key}`;
-      button.onclick = () => selectVisualKey(key);
-      rowElement.appendChild(button);
-    }
-    body.appendChild(rowElement);
+  const hotspots = root.querySelector(".keyboard-hotspots");
+  hotspots.innerHTML = "";
+  for (const [label, key, left, top, width, height] of IMAGE_KEY_ZONES) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `keyboard-hotspot ${key === "6c" || key === "6d" ? "custom-key" : ""} ${visualKeyStatus(key)}`.trim();
+    button.dataset.key = key;
+    button.setAttribute("aria-label", `${label} · 0x${key}`);
+    button.title = `${label} · 0x${key}`;
+    button.style.left = `${left}%`;
+    button.style.top = `${top}%`;
+    button.style.width = `${width}%`;
+    button.style.height = `${height}%`;
+    button.onclick = () => selectVisualKey(key);
+    hotspots.appendChild(button);
   }
-  const layout = document.createElement("div");
-  layout.className = "keyboard-layout";
-  layout.appendChild(body);
-  if ($("keyboard-layout").value === "108") {
-    const numpad = document.createElement("div");
-    numpad.className = "numpad";
-    for (const [label, key, size = ""] of NUMPAD_KEYS) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `visual-key ${size} ${visualKeyStatus(key)}`.trim();
-      button.dataset.key = key;
-      button.textContent = label;
-      button.title = `${label} · 0x${key}`;
-      button.onclick = () => selectVisualKey(key);
-      numpad.appendChild(button);
-    }
-    layout.appendChild(numpad);
-  }
-  root.appendChild(layout);
   if (selectedPhysicalKey) selectVisualKey(selectedPhysicalKey);
 }
 
@@ -411,7 +380,7 @@ async function saveMacro(slot, key, name, steps, cycles) {
 function fillSelects() {
   for (const [label, value] of PHYSICAL) $("physical-key").add(new Option(label, value));
   for (const [label, value] of PHYSICAL) $("macro-key").add(new Option(label, value));
-  $("macro-key").value = "6d";
+  $("macro-key").value = "6c";
   for (const [label, value] of HID_KEYS) $("target-key").add(new Option(label, value));
   for (const [label] of HID_KEYS.filter(([label]) => label !== "Desactivar")) {
     $("macro-step-key").add(new Option(label, label));
@@ -620,4 +589,3 @@ $("language").onchange = () => {
   applyLanguage($("language").value);
   if (device) $("device-reports").textContent = currentLanguage === "en" ? "Native HID / page 0x8c" : "HID nativo / página 0x8c";
 };
-$("keyboard-layout").onchange = renderVisualKeyboard;

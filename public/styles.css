@@ -37,36 +37,21 @@ button:disabled { opacity: .45; cursor: default; }
 .macro-step-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .macro-step { padding: 5px 8px; border-radius: 5px; background: #273247; color: #dce8fb; font-family: ui-monospace, monospace; }
 .diagnostics-output { display: grid; gap: 6px; font-family: ui-monospace, monospace; color: #c4cedd; }
-.keyboard-card { background: #d8c5a0; color: #302921; border-color: #a98d62; box-shadow: inset 0 0 0 4px #c0a87c, 0 10px 22px rgba(0, 0, 0, .28); }
+.keyboard-card { background: #e8dfd0; color: #302921; border-color: #b8a58d; box-shadow: inset 0 0 0 4px #d1c1aa, 0 10px 22px rgba(0, 0, 0, .28); }
 .keyboard-card h2, .keyboard-card .muted { color: #302921; }
 .keyboard-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
-.layout-picker { max-width: 150px; color: #302921; }
 .keyboard-status { min-height: 22px; margin: 8px 0; font: 600 13px ui-monospace, monospace; color: #5d4630; }
-.visual-keyboard { overflow-x: auto; padding: 16px; border: 5px solid #4b3b31; border-radius: 14px; background: #302923; box-shadow: inset 0 0 0 3px #80664d; }
-.keyboard-top { min-width: 940px; height: 54px; display: flex; align-items: center; gap: 20px; padding: 8px 14px; margin-bottom: 9px; border-radius: 7px; background: linear-gradient(90deg, #25201d 0 28%, #41362e 28% 72%, #25201d 72%); color: #f2d8b2; font: 700 12px ui-monospace, monospace; }
-.keyboard-brand { color: #e44735; font-size: 16px; letter-spacing: .04em; white-space: nowrap; }
-.keyboard-brand small { display: block; color: #bd4436; font-size: 8px; letter-spacing: .1em; }
-.keyboard-controls, .keyboard-mode { display: flex; gap: 12px; color: #c7b6a0; font-size: 10px; }
-.keyboard-grille { flex: 1; height: 34px; background: repeating-linear-gradient(90deg, #806e5c 0 3px, transparent 3px 7px); opacity: .6; }
-.keyboard-mode { align-items: center; color: #ad493c; }
-.power-dot::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 5px; border-radius: 50%; background: #e12d2d; box-shadow: 0 0 7px #e12d2d; vertical-align: -1px; }
-.keyboard-body { min-width: 940px; flex: 1; }
-.keyboard-layout { display: flex; gap: 12px; align-items: flex-start; min-width: 940px; }
-.keyboard-row { display: flex; gap: 6px; margin-bottom: 6px; }
-.visual-key { min-width: 48px; height: 42px; padding: 5px 7px; border: 2px solid #b9aa8b; border-radius: 6px; background: linear-gradient(#ece4d2, #c8bda5); color: #302921; box-shadow: 0 3px 0 #8b765a; font: 700 12px ui-monospace, monospace; flex: 1; }
-.visual-key:hover { filter: brightness(1.12); transform: translateY(-1px); }
-.visual-key.selected { outline: 3px solid #f5c542; outline-offset: 2px; }
-.visual-key.wide { flex: 1.35; }
-.visual-key.xwide { flex: 1.7; }
-.visual-key.xxwide { flex: 2.05; }
-.visual-key.space { flex: 5; }
-.visual-key.custom-key { background: linear-gradient(#e85d45, #a52f29); border-color: #f2a56d; color: #fff8dc; }
-.visual-key.mapped { background: linear-gradient(#f2c95c, #bd8c28); }
-.visual-key.macro { background: linear-gradient(#6ebd92, #347554); color: #fff; }
-.visual-key.disabled { background: linear-gradient(#8c8b87, #555552); color: #e5e3dd; text-decoration: line-through; }
-.numpad { width: 230px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.numpad .visual-key { min-width: 0; }
-.numpad .wide { grid-column: span 2; }
+.visual-keyboard { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; overflow: hidden; border: 5px solid #3e3633; border-radius: 14px; background: #090909; box-shadow: inset 0 0 0 3px #756152, 0 8px 18px rgba(0, 0, 0, .3); aspect-ratio: 1280 / 720; }
+.visual-keyboard > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.keyboard-hotspots { position: absolute; inset: 0; }
+.keyboard-hotspot { position: absolute; padding: 0; border: 2px solid transparent; border-radius: 7%; background: transparent; color: transparent; opacity: .08; transition: opacity .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.keyboard-hotspot:hover, .keyboard-hotspot:focus-visible { opacity: .28; border-color: #ffe7b0; background: rgba(255, 255, 255, .2); outline: none; }
+.keyboard-hotspot.selected { opacity: .45; border-color: #ffd447; box-shadow: 0 0 0 3px rgba(255, 212, 71, .35); }
+.keyboard-hotspot.custom-key { opacity: .16; }
+.keyboard-hotspot.custom-key:hover, .keyboard-hotspot.custom-key:focus-visible, .keyboard-hotspot.custom-key.selected { opacity: .58; border-color: #fff0b8; background: rgba(210, 48, 37, .42); }
+.keyboard-hotspot.mapped { opacity: .42; background: rgba(238, 180, 45, .58); border-color: #ffe38a; }
+.keyboard-hotspot.macro { opacity: .45; background: rgba(41, 145, 89, .58); border-color: #b4f2c8; }
+.keyboard-hotspot.disabled { opacity: .5; background: rgba(45, 45, 45, .65); border-color: #e2e2e2; }
 .keyboard-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: #5d4630; }
 .keyboard-legend span { display: inline-flex; gap: 6px; align-items: center; }
 .legend-swatch { width: 14px; height: 14px; display: inline-block; border-radius: 3px; background: #ece4d2; border: 1px solid #8b765a; }

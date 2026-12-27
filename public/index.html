@@ -11,7 +11,7 @@
     <header>
       <div>
         <h1 data-i18n="title">Unofficial 8BitDo Retro Keyboard Configurator</h1>
-        <p class="muted" data-i18n="subtitle">Configurador local para Retro Mechanical Keyboard 87/108</p>
+        <p class="muted" data-i18n="subtitle">Configurador local para Retro Mechanical Keyboard 87</p>
       </div>
       <div class="actions">
         <label><span data-i18n="language">Idioma</span><select id="language"><option value="es">Español</option><option value="en">English</option></select></label>
@@ -45,16 +45,12 @@
             <h2 data-i18n="keyboardTitle">Teclado interactivo</h2>
             <p class="muted" data-i18n="keyboardHelp">Selecciona una tecla para remapearla o asignarle una macro.</p>
           </div>
-          <label class="layout-picker">
-            <span data-i18n="keyboardLayout">Distribución</span>
-            <select id="keyboard-layout">
-              <option value="87">87 teclas</option>
-              <option value="108">108 teclas</option>
-            </select>
-          </label>
         </div>
         <div id="keyboard-status" class="keyboard-status" aria-live="polite"></div>
-        <div id="visual-keyboard" class="visual-keyboard" role="group" aria-label="Teclado interactivo"></div>
+        <div id="visual-keyboard" class="visual-keyboard" role="group" aria-label="Teclado interactivo">
+          <img src="8bitdo-keyboard.webp" alt="Teclado 8BitDo Retro Keyboard de 87 teclas">
+          <div class="keyboard-hotspots"></div>
+        </div>
         <div class="keyboard-legend">
           <span><i class="legend-swatch mapped"></i><span data-i18n="legendMapped">Remapeada</span></span>
           <span><i class="legend-swatch macro"></i><span data-i18n="legendMacro">Con macro</span></span>
@@ -64,7 +60,7 @@
       <div class="grid">
         <section class="card">
           <h2 data-i18n="mappingsTitle">Remapeos del perfil</h2>
-          <p class="muted" data-i18n-html="customKeys">Las dos teclas custom del teclado 87 son A = <code>0x6c</code> y B = <code>0x6d</code>.</p>
+          <p class="muted" data-i18n-html="customKeys">Las dos teclas custom del teclado 87 son B = <code>0x6c</code> y A = <code>0x6d</code>.</p>
           <div class="row">
             <label><span data-i18n="physicalKey">Tecla física</span><select id="physical-key"></select></label>
             <label><span data-i18n="destination">Destino</span><select id="target-key"></select></label>
