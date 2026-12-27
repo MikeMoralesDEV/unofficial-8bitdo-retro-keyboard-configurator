@@ -95,6 +95,9 @@ const TRANSLATIONS = {
     clearConfirm: "¿Borrar la macro seleccionada? Esta acción no se puede deshacer automáticamente.",
     noActiveProfile: "(sin perfil activo)", loadFirst: "Carga primero una copia JSON.",
     macroSavedLog: "Macro guardada en el perfil. Activa el modo macro con el botón del corazón.",
+    keyboardTitle: "Teclado interactivo", keyboardHelp: "Selecciona una tecla para remapearla o asignarle una macro.",
+    keyboardLayout: "Distribución", legendMapped: "Remapeada", legendMacro: "Con macro", legendDisabled: "Desactivada",
+    selectedKey: "Tecla seleccionada", selectKeyHint: "Haz clic en una tecla para seleccionarla.",
     restoreMessage: "Esta acción sobrescribirá todas las asignaciones actuales del perfil. Se descargará una copia de seguridad antes de continuar. Las macros no se modificarán.",
     cancel: "Cancelar", restoreProfile: "Restaurar perfil"
   },
@@ -127,6 +130,9 @@ const TRANSLATIONS = {
     clearConfirm: "Delete the selected macro? This action cannot be undone automatically.",
     noActiveProfile: "(no active profile)", loadFirst: "Load a JSON copy first.",
     macroSavedLog: "Macro saved to the profile. Activate macro mode with the heart button.",
+    keyboardTitle: "Interactive keyboard", keyboardHelp: "Select a key to remap it or assign a macro.",
+    keyboardLayout: "Layout", legendMapped: "Remapped", legendMacro: "With macro", legendDisabled: "Disabled",
+    selectedKey: "Selected key", selectKeyHint: "Click a key to select it.",
     restoreMessage: "This will overwrite all current profile assignments. A backup will be downloaded before continuing. Macros will not be changed.",
     cancel: "Cancel", restoreProfile: "Restore profile"
   }
@@ -239,6 +245,7 @@ function renderMappings() {
     item.textContent = `0x${key} -> ${hidName(usage)} (${usage})`;
     $("mappings").appendChild(item);
   }
+  renderVisualKeyboard();
 }
 
 async function readMacros() {
@@ -269,6 +276,110 @@ function renderMacros() {
     item.textContent = `#${macro.slot + 1} ${macro.name || "(sin nombre)"}${trigger} - ${macro.steps.length} pasos`;
     $("macros").appendChild(item);
   }
+  renderVisualKeyboard();
+}
+
+const VISUAL_ROWS = [
+  [
+    ["Esc", "29", "wide"], ["F1", "3a"], ["F2", "3b"], ["F3", "3c"], ["F4", "3d"],
+    ["F5", "3e"], ["F6", "3f"], ["F7", "40"], ["F8", "41"], ["F9", "42"], ["F10", "43"],
+    ["F11", "44"], ["F12", "45"], ["PrtSc", "46"], ["ScrLk", "47"], ["Pause", "48"]
+  ],
+  [
+    ["`", "35"], ["1", "1e"], ["2", "1f"], ["3", "20"], ["4", "21"], ["5", "22"], ["6", "23"],
+    ["7", "24"], ["8", "25"], ["9", "26"], ["0", "27"], ["-", "2d"], ["=", "2e"], ["Backspace", "2a", "xwide"]
+  ],
+  [
+    ["Tab", "2b", "wide"], ["Q", "14"], ["W", "1a"], ["E", "08"], ["R", "15"], ["T", "17"],
+    ["Y", "1c"], ["U", "18"], ["I", "0c"], ["O", "12"], ["P", "13"], ["[", "2f"], ["]", "30"], ["\\", "31", "wide"]
+  ],
+  [
+    ["Caps", "39", "xwide"], ["A", "04"], ["S", "16"], ["D", "07"], ["F", "09"], ["G", "0a"],
+    ["H", "0b"], ["J", "0d"], ["K", "0e"], ["L", "0f"], ["Ñ", "31"], [";", "33"], ["'", "34"], ["Enter", "28", "xwide"]
+  ],
+  [
+    ["Shift", "e1", "xxwide"], ["Z", "1d"], ["X", "1b"], ["C", "06"], ["V", "19"], ["B", "05"],
+    ["N", "11"], ["M", "10"], [",", "36"], [".", "37"], ["/", "38"], ["Shift", "e5", "xxwide"]
+  ],
+  [
+    ["Ctrl", "e0", "wide"], ["Win", "e3"], ["Alt", "e2"], ["Space", "2c", "space"],
+    ["Alt", "e6"], ["B", "6d", "custom"], ["A", "6c", "custom"], ["Ctrl", "e4", "wide"],
+    ["←", "50"], ["↓", "51"], ["↑", "52"], ["→", "4f"]
+  ]
+];
+const NUMPAD_KEYS = [
+  ["Num", "53"], ["/", "54"], ["*", "55"], ["-", "56"], ["7", "5f"], ["8", "60"],
+  ["9", "61"], ["+", "57"], ["4", "5c"], ["5", "5d"], ["6", "5e"], ["1", "59"],
+  ["2", "5a"], ["3", "5b"], ["0", "62", "wide"], [".", "63"], ["Enter", "58", "wide"]
+];
+let selectedPhysicalKey = null;
+function visualKeyStatus(key) {
+  const mapping = state.mappings[key];
+  const macro = state.macros.some((item) => item.key === parseInt(key, 16));
+  if (mapping === "070000") return "disabled";
+  if (macro) return "macro";
+  if (mapping) return "mapped";
+  return "";
+}
+function selectVisualKey(key) {
+  selectedPhysicalKey = key;
+  $("physical-key").value = key;
+  $("macro-key").value = key;
+  const label = PHYSICAL.find(([, value]) => value === key)?.[0] || `0x${key}`;
+  $("keyboard-status").textContent = `${t("selectedKey")}: ${label} (0x${key})`;
+  document.querySelectorAll(".visual-key.selected").forEach((item) => item.classList.remove("selected"));
+  document.querySelector(`.visual-key[data-key="${key}"]`)?.classList.add("selected");
+}
+function renderVisualKeyboard() {
+  const root = $("visual-keyboard");
+  if (!root) return;
+  root.innerHTML = "";
+  const top = document.createElement("div");
+  top.className = "keyboard-top";
+  top.innerHTML = `
+    <span class="keyboard-brand">8BitDo <small>RETRO KEYBOARD</small></span>
+    <span class="keyboard-controls"><b>BT</b><b>OFF</b><b>2.4</b><b>VOL</b></span>
+    <span class="keyboard-grille"></span>
+    <span class="keyboard-mode"><b>CAPS</b><b>MACRO</b><b class="power-dot">POWER</b></span>
+  `;
+  root.appendChild(top);
+  const body = document.createElement("div");
+  body.className = "keyboard-body";
+  for (const row of VISUAL_ROWS) {
+    const rowElement = document.createElement("div");
+    rowElement.className = "keyboard-row";
+    for (const [label, key, size = ""] of row) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `visual-key ${size} ${key === "6c" || key === "6d" ? "custom-key" : ""} ${visualKeyStatus(key)}`.trim();
+      button.dataset.key = key;
+      button.textContent = label;
+      button.title = `${label} · 0x${key}`;
+      button.onclick = () => selectVisualKey(key);
+      rowElement.appendChild(button);
+    }
+    body.appendChild(rowElement);
+  }
+  const layout = document.createElement("div");
+  layout.className = "keyboard-layout";
+  layout.appendChild(body);
+  if ($("keyboard-layout").value === "108") {
+    const numpad = document.createElement("div");
+    numpad.className = "numpad";
+    for (const [label, key, size = ""] of NUMPAD_KEYS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `visual-key ${size} ${visualKeyStatus(key)}`.trim();
+      button.dataset.key = key;
+      button.textContent = label;
+      button.title = `${label} · 0x${key}`;
+      button.onclick = () => selectVisualKey(key);
+      numpad.appendChild(button);
+    }
+    layout.appendChild(numpad);
+  }
+  root.appendChild(layout);
+  if (selectedPhysicalKey) selectVisualKey(selectedPhysicalKey);
 }
 
 function renderMacroStepList() {
@@ -503,8 +614,10 @@ $("restore").onchange = async (event) => {
   } catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
 };
 fillSelects();
+renderVisualKeyboard();
 applyLanguage(localStorage.getItem("configurator-language") || "es");
 $("language").onchange = () => {
   applyLanguage($("language").value);
   if (device) $("device-reports").textContent = currentLanguage === "en" ? "Native HID / page 0x8c" : "HID nativo / página 0x8c";
 };
+$("keyboard-layout").onchange = renderVisualKeyboard;

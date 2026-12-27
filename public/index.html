@@ -39,6 +39,28 @@
         <h2 data-i18n="diagnosticsTitle">Diagnóstico</h2>
         <div id="diagnostics-output" class="diagnostics-output"></div>
       </section>
+      <section class="card keyboard-card">
+        <div class="keyboard-heading">
+          <div>
+            <h2 data-i18n="keyboardTitle">Teclado interactivo</h2>
+            <p class="muted" data-i18n="keyboardHelp">Selecciona una tecla para remapearla o asignarle una macro.</p>
+          </div>
+          <label class="layout-picker">
+            <span data-i18n="keyboardLayout">Distribución</span>
+            <select id="keyboard-layout">
+              <option value="87">87 teclas</option>
+              <option value="108">108 teclas</option>
+            </select>
+          </label>
+        </div>
+        <div id="keyboard-status" class="keyboard-status" aria-live="polite"></div>
+        <div id="visual-keyboard" class="visual-keyboard" role="group" aria-label="Teclado interactivo"></div>
+        <div class="keyboard-legend">
+          <span><i class="legend-swatch mapped"></i><span data-i18n="legendMapped">Remapeada</span></span>
+          <span><i class="legend-swatch macro"></i><span data-i18n="legendMacro">Con macro</span></span>
+          <span><i class="legend-swatch disabled"></i><span data-i18n="legendDisabled">Desactivada</span></span>
+        </div>
+      </section>
       <div class="grid">
         <section class="card">
           <h2 data-i18n="mappingsTitle">Remapeos del perfil</h2>
