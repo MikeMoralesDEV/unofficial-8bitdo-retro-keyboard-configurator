@@ -161,7 +161,12 @@ const hex = (data) => [...data].map((n) => n.toString(16).padStart(2, "0")).join
 const fromHex = (value) => Uint8Array.from((value.match(/.{1,2}/g) || []).map((x) => parseInt(x, 16)));
 async function api(path, options = {}) {
   const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    throw new Error(`El servidor local no admite ${path}. Reinicia la aplicación para cargar la versión actual.`);
+  }
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
   return data;
 }
