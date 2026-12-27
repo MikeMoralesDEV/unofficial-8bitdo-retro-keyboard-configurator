@@ -130,11 +130,11 @@ def _read_macros():
         _attention()
         listing = _command([0x82])
         macros = []
-        for index in range(1, min(len(listing), 9)):
+        for index in range(1, min(len(listing), 9), 4):
             key = listing[index]
             if not key:
                 continue
-            slot = index - 1
+            slot = (index - 1) // 4
             _attention()
             name_response = _command([0x84, slot])
             _attention()
