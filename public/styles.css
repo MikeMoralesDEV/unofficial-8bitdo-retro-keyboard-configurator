@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+  background: #10131a;
+  color: #eef2f7;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 18px 50px; }
+header, .actions, .row { display: flex; gap: 12px; align-items: center; }
+header { justify-content: space-between; margin-bottom: 20px; }
+h1, h2 { margin: 0 0 8px; }
+h1 { font-size: 28px; }
+h2 { font-size: 18px; }
+.muted { color: #aab4c3; }
+.card, .notice { background: #191e28; border: 1px solid #303a4a; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+.notice { border-color: #46648a; color: #cfe1ff; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+label { display: flex; flex-direction: column; gap: 6px; flex: 1; margin: 10px 0; color: #c4cedd; }
+input, select, textarea { width: 100%; border: 1px solid #48566b; border-radius: 6px; background: #0e1218; color: #fff; padding: 9px; font: inherit; }
+textarea { resize: vertical; }
+button, .file-button { border: 0; border-radius: 6px; padding: 10px 14px; background: #3878d8; color: white; cursor: pointer; font: inherit; }
+button:hover, .file-button:hover { filter: brightness(1.15); }
+button:disabled { opacity: .45; cursor: default; }
+.secondary { background: #354153; }
+.danger { background: #a63c4b; }
+.file-button { display: inline-block; }
+.file-button input { display: none; }
+.mapping-list, .macro-list { margin-top: 14px; display: grid; gap: 6px; }
+.mapping-item, .macro-item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; background: #11161e; border-radius: 5px; font-family: ui-monospace, monospace; }
+.log-card { margin-top: 16px; }
+pre { min-height: 90px; max-height: 220px; overflow: auto; white-space: pre-wrap; color: #a9d6a0; }
+code { color: #ffd37b; }
+.hidden { display: none; }
+@media (max-width: 850px) { .grid { grid-template-columns: 1fr; } header { align-items: flex-start; flex-direction: column; } .row { flex-wrap: wrap; } }

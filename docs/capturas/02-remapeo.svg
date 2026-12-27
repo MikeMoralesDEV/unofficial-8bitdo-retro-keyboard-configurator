@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <rect width="1200" height="720" fill="#10131a"/>
+  <style>
+    text { font-family: Segoe UI, Arial, sans-serif; fill: #eef2f7 }
+    .muted { fill: #aab4c3; font-size: 14px }
+    .card { fill: #191e28; stroke: #303a4a; stroke-width: 2 }
+    .field { fill: #0e1218; stroke: #48566b; stroke-width: 2 }
+    .accent { fill: #3878d8 } .danger { fill: #a63c4b }
+  </style>
+  <text x="70" y="60" font-size="30" font-weight="700">Remapeo de las teclas custom</text>
+  <text x="70" y="88" class="muted">B = 0x6c y A = 0x6d en el perfil de software</text>
+  <rect x="70" y="120" width="520" height="510" rx="8" class="card"/>
+  <text x="94" y="160" font-size="21" font-weight="700">Remapeos del perfil</text>
+  <text x="94" y="190" class="muted">Selecciona la posición física y el destino HID.</text>
+  <text x="94" y="236" class="muted">Tecla física</text><rect x="94" y="248" width="430" height="42" rx="5" class="field"/>
+  <text x="110" y="275">B / custom 1</text>
+  <text x="94" y="330" class="muted">Destino</text><rect x="94" y="342" width="430" height="42" rx="5" class="field"/>
+  <text x="110" y="369">Caps Lock</text>
+  <text x="94" y="424" class="muted">Uso HID hexadecimal</text><rect x="94" y="436" width="260" height="42" rx="5" class="field"/>
+  <text x="110" y="463">070039</text>
+  <rect x="366" y="436" width="158" height="42" rx="6" class="accent"/><text x="390" y="463">Aplicar remapeo</text>
+  <rect x="94" y="500" width="180" height="42" rx="6" fill="#354153"/><text x="115" y="527">Restaurar original</text>
+  <rect x="286" y="500" width="160" height="42" rx="6" class="danger"/><text x="310" y="527">Desactivar tecla</text>
+  <text x="94" y="585" fill="#a9d6a0">Después de escribir, el programa vuelve a leer el perfil.</text>
+  <rect x="630" y="120" width="512" height="510" rx="8" class="card"/>
+  <text x="654" y="160" font-size="21" font-weight="700">Flujo seguro</text>
+  <text x="654" y="215" font-size="16">1. Exportar JSON</text>
+  <text x="654" y="255" font-size="16">2. Elegir B / custom 1 o A / custom 2</text>
+  <text x="654" y="295" font-size="16">3. Seleccionar destino</text>
+  <text x="654" y="335" font-size="16">4. Aplicar remapeo</text>
+  <text x="654" y="375" font-size="16">5. Activar el perfil con la tecla logo</text>
+  <text x="654" y="445" class="muted">La capa ★ y el perfil de software son almacenes</text>
+  <text x="654" y="470" class="muted">independientes. Este flujo modifica el perfil.</text>
+</svg>

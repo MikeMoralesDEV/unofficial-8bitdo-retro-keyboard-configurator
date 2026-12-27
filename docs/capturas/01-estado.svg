@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <rect width="1200" height="720" fill="#10131a"/>
+  <style>
+    text { font-family: Segoe UI, Arial, sans-serif; fill: #eef2f7 }
+    .muted { fill: #aab4c3; font-size: 14px }
+    .card { fill: #191e28; stroke: #303a4a; stroke-width: 2 }
+    .button { fill: #354153 } .accent { fill: #3878d8 }
+  </style>
+  <text x="70" y="60" font-size="30" font-weight="700">8BitDo Custom Software</text>
+  <text x="70" y="88" class="muted">Configurador local para Retro Mechanical Keyboard 87/108</text>
+  <rect x="870" y="42" width="150" height="42" rx="6" class="accent"/>
+  <text x="895" y="69" font-size="15">Conectar teclado</text>
+  <rect x="1032" y="42" width="110" height="42" rx="6" class="button"/>
+  <text x="1054" y="69" font-size="15">Desconectar</text>
+  <rect x="70" y="120" width="1072" height="50" rx="8" class="card"/>
+  <text x="88" y="151" fill="#cfe1ff">Conecta el teclado por USB, selector inalámbrico en OFF y pulsa Conectar teclado.</text>
+  <rect x="70" y="190" width="1072" height="112" rx="8" class="card"/>
+  <text x="88" y="220" font-size="15" font-weight="700">Dispositivo: <tspan font-weight="400">8BitDo Retro Keyboard</tspan></text>
+  <text x="88" y="246" font-size="15" font-weight="700">VID/PID: <tspan font-weight="400">0x2dc8 / 0x5200</tspan></text>
+  <text x="88" y="272" font-size="15" font-weight="700">Informes salida: <tspan font-weight="400">HID nativo / página 0x8c</tspan></text>
+  <text x="88" y="298" font-size="15" font-weight="700">Perfil: <tspan font-weight="400">Insanito</tspan></text>
+  <rect x="88" y="318" width="130" height="38" rx="6" class="button"/><text x="108" y="343" font-size="14">Leer estado</text>
+  <rect x="228" y="318" width="140" height="38" rx="6" class="button"/><text x="244" y="343" font-size="14">Exportar JSON</text>
+  <rect x="70" y="382" width="1072" height="250" rx="8" class="card"/>
+  <text x="92" y="420" font-size="20" font-weight="700">Estado leído</text>
+  <text x="92" y="456" class="muted">El perfil se ha leído desde la interfaz HID de configuración sin escribir cambios.</text>
+  <text x="92" y="510" font-size="16" fill="#a9d6a0">Registro: Perfil "Insanito", 0 remapeos, 0 macros.</text>
+  <text x="92" y="585" class="muted">Consejo: exporta el JSON antes de aplicar cualquier modificación.</text>
+</svg>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unofficial 8BitDo Retro Keyboard Configurator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Unofficial 8BitDo Retro Keyboard Configurator</h1>
+        <p class="muted">Configurador local para Retro Mechanical Keyboard 87/108</p>
+      </div>
+      <div class="actions">
+        <button id="connect">Conectar teclado</button>
+        <button id="disconnect" class="secondary" disabled>Desconectar</button>
+      </div>
+    </header>
+
+    <section id="notice" class="notice">Conecta el teclado por USB con el interruptor inalámbrico en OFF.</section>
+    <section id="device-card" class="card hidden">
+      <div><strong>Dispositivo:</strong> <span id="device-name">-</span></div>
+      <div><strong>VID/PID:</strong> <span id="device-id">-</span></div>
+      <div><strong>Informes salida:</strong> <span id="device-reports">-</span></div>
+      <div><strong>Perfil:</strong> <span id="profile-name">-</span></div>
+      <div class="actions">
+        <button id="refresh" class="secondary">Leer estado</button>
+        <button id="backup" class="secondary">Exportar JSON</button>
+        <label class="file-button secondary">Importar JSON<input id="restore" type="file" accept=".json"></label>
+      </div>
+    </section>
+
+    <section id="workspace" class="hidden">
+      <div class="grid">
+        <section class="card">
+          <h2>Remapeos del perfil</h2>
+          <p class="muted">Las dos teclas custom del teclado 87 son B = <code>0x6c</code> y A = <code>0x6d</code>.</p>
+          <div class="row">
+            <label>Tecla física<select id="physical-key"></select></label>
+            <label>Destino<select id="target-key"></select></label>
+          </div>
+          <div class="row">
+            <label>Uso HID hexadecimal<input id="target-usage" placeholder="070029"></label>
+            <button id="apply-remap">Aplicar remapeo</button>
+          </div>
+          <div class="row">
+            <button id="reset-key" class="secondary">Restaurar original</button>
+            <button id="disable-key" class="danger">Desactivar tecla</button>
+          </div>
+          <div id="mappings" class="mapping-list"></div>
+        </section>
+
+        <section class="card">
+          <h2>Macros del perfil</h2>
+          <p class="muted">Formato: <code>CTRL+C, delay:100, CTRL+V</code>. También admite <code>DOWN:A, UP:A</code>.</p>
+          <label>Ranura<select id="macro-slot"></select></label>
+          <label>Tecla que dispara<input id="macro-key" value="0x6c" placeholder="0x6c"></label>
+          <label>Nombre<input id="macro-name" maxlength="30" placeholder="Mi macro"></label>
+          <label>Repeticiones (0 = infinito)<input id="macro-cycles" type="number" min="0" max="255" value="1"></label>
+          <label>Pasos<textarea id="macro-steps" rows="7" placeholder="CTRL+C, delay:100, CTRL+V"></textarea></label>
+          <div class="row">
+            <button id="save-macro">Guardar macro</button>
+            <button id="clear-macro" class="danger">Borrar ranura</button>
+          </div>
+          <div id="macros" class="macro-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="card log-card">
+      <h2>Registro</h2>
+      <pre id="log"></pre>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
