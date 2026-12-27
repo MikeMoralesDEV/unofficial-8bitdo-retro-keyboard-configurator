@@ -265,7 +265,7 @@ async function readMacros() {
       if (valueResponse[i] === 0) break;
       steps.push({ type: valueResponse[i], value: valueResponse[i + 1] | (valueResponse[i + 2] << 8) });
     }
-    state.macros.push({ slot, key, name: decodeUtf16(nameResponse, 2), steps });
+    state.macros.push({ slot, key, name: decodeUtf16(nameResponse, 4), steps });
     if (key !== undefined) state.macroKeys.push(key);
   }
   renderMacros();
