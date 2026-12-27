@@ -250,11 +250,14 @@ function renderMappings() {
 
 async function readMacros() {
   state.macros = [];
+  state.macroKeys = [];
   await attention();
   const list = await command([0x82]);
   const slots = [];
-  for (let i = 1; i < list.length; i++) if (list[i] && !slots.includes(i - 1)) slots.push(i - 1);
-  for (const slot of slots.slice(0, 8)) {
+  for (let i = 1; i < Math.min(list.length, 9); i++) {
+    if (list[i]) slots.push({ slot: i - 1, key: list[i] >= 0x04 && list[i] <= 0x73 ? list[i] : undefined });
+  }
+  for (const { slot, key } of slots) {
     await attention(); const nameResponse = await command([0x84, slot]);
     await attention(); const valueResponse = await command([0x86, slot]);
     const steps = [];
@@ -262,7 +265,8 @@ async function readMacros() {
       if (valueResponse[i] === 0) break;
       steps.push({ type: valueResponse[i], value: valueResponse[i + 1] | (valueResponse[i + 2] << 8) });
     }
-    state.macros.push({ slot, name: decodeUtf16(nameResponse, 2), steps });
+    state.macros.push({ slot, key, name: decodeUtf16(nameResponse, 2), steps });
+    if (key !== undefined) state.macroKeys.push(key);
   }
   renderMacros();
 }
@@ -458,13 +462,19 @@ async function connect() {
   $("connect").disabled = true; $("disconnect").disabled = false;
   $("device-reports").textContent = currentLanguage === "en" ? "Native HID / page 0x8c" : "HID nativo / página 0x8c";
   await readAll();
+  await readMacros();
 }
 
 $("connect").onclick = () => connect().catch((e) => {
   setNotice(e.message, true); log(`ERROR: ${e.message}`);
 });
 $("disconnect").onclick = async () => { await api("/api/disconnect", { method: "POST", body: "{}" }); device = null; $("connect").disabled = false; $("disconnect").disabled = true; $("device-card").classList.add("hidden"); $("workspace").classList.add("hidden"); };
-$("refresh").onclick = () => readAll().catch((e) => { setNotice(e.message, true); log(`ERROR: ${e.message}`); });
+$("refresh").onclick = async () => {
+  try {
+    await readAll();
+    await readMacros();
+  } catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
+};
 $("backup").onclick = backup;
 $("target-key").onchange = () => $("target-usage").value = $("target-key").value;
 let selectedMacroStep = null;
