@@ -1,4 +1,4 @@
-name: Publicar ejecutable de Windows
+name: Publicar releases
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
 
     steps:
@@ -32,15 +32,71 @@ jobs:
           Compress-Archive `
             -Path "dist\8BitDoConfigurator.exe", "README.md", "LICENSE" `
             -DestinationPath $package
-          "PACKAGE=$package" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Guardar artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: |
+            dist/8BitDoConfigurator.exe
+            8BitDoConfigurator-${{ github.ref_name }}-windows.zip
+
+  macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compilar aplicacion
+        run: bash ./build-macos.sh
+
+      - name: Crear paquete portable
+        run: |
+          package="8BitDoConfigurator-${GITHUB_REF_NAME}-macos.zip"
+          ditto -c -k --sequesterRsrc --keepParent \
+            "dist/8BitDoConfigurator.app" \
+            "$package"
+          mkdir -p macos-release
+          cp "$package" macos-release/
+          cp README.md LICENSE macos-release/
+
+      - name: Guardar artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-release
+          path: macos-release
+
+  release:
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar artefactos de Windows
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          path: release/windows
+
+      - name: Descargar artefactos de macOS
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-release
+          path: release/macos
 
       - name: Publicar GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
         run: |
-          gh release create $env:GITHUB_REF_NAME `
-            "dist\8BitDoConfigurator.exe" `
-            "$env:PACKAGE" `
-            --title "8BitDo Configurator $env:GITHUB_REF_NAME" `
+          gh release create "$GITHUB_REF_NAME" \
+            release/windows/dist/8BitDoConfigurator.exe \
+            "release/windows/8BitDoConfigurator-${GITHUB_REF_NAME}-windows.zip" \
+            "release/macos/8BitDoConfigurator-${GITHUB_REF_NAME}-macos.zip" \
+            release/macos/README.md \
+            release/macos/LICENSE \
+            --title "8BitDo Configurator $GITHUB_REF_NAME" \
             --generate-notes
