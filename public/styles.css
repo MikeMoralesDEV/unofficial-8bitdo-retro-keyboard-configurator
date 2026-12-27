@@ -41,8 +41,8 @@ button:disabled { opacity: .45; cursor: default; }
 .keyboard-card h2, .keyboard-card .muted { color: #302921; }
 .keyboard-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
 .keyboard-status { min-height: 22px; margin: 8px 0; font: 600 13px ui-monospace, monospace; color: #5d4630; }
-.visual-keyboard { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; overflow: hidden; border: 5px solid #3e3633; border-radius: 14px; background: #090909; box-shadow: inset 0 0 0 3px #756152, 0 8px 18px rgba(0, 0, 0, .3); aspect-ratio: 1280 / 720; }
-.visual-keyboard > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.visual-keyboard { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; overflow: hidden; border: 5px solid #3e3633; border-radius: 14px; background: #090909; box-shadow: inset 0 0 0 3px #756152, 0 8px 18px rgba(0, 0, 0, .3); aspect-ratio: 1280 / 670; }
+.visual-keyboard > img { display: block; width: 100%; height: auto; }
 .keyboard-hotspots { position: absolute; inset: 0; }
 .keyboard-hotspot { position: absolute; padding: 0; border: 2px solid transparent; border-radius: 7%; background: transparent; color: transparent; opacity: .08; transition: opacity .15s ease, border-color .15s ease, box-shadow .15s ease; }
 .keyboard-hotspot:hover, .keyboard-hotspot:focus-visible { opacity: .28; border-color: #ffe7b0; background: rgba(255, 255, 255, .2); outline: none; }
