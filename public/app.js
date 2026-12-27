@@ -269,12 +269,15 @@ async function readMacros() {
 
 function renderMacros() {
   $("macros").innerHTML = "";
-  if (!state.macros.length) { $("macros").textContent = t("noMacros"); return; }
-  for (const macro of state.macros) {
-    const item = document.createElement("div"); item.className = "macro-item";
-    const trigger = macro.key === undefined ? "" : ` · 0x${macro.key.toString(16)}`;
-    item.textContent = `#${macro.slot + 1} ${macro.name || "(sin nombre)"}${trigger} - ${macro.steps.length} pasos`;
-    $("macros").appendChild(item);
+  if (!state.macros.length) {
+    $("macros").textContent = t("noMacros");
+  } else {
+    for (const macro of state.macros) {
+      const item = document.createElement("div"); item.className = "macro-item";
+      const trigger = macro.key === undefined ? "" : ` · 0x${macro.key.toString(16)}`;
+      item.textContent = `#${macro.slot + 1} ${macro.name || "(sin nombre)"}${trigger} - ${macro.steps.length} pasos`;
+      $("macros").appendChild(item);
+    }
   }
   renderVisualKeyboard();
 }
@@ -549,7 +552,6 @@ $("save-macro").onclick = async () => {
     await saveMacro(slot, key, name, steps, Number($("macro-cycles").value));
     state.macros = [...state.macros.filter((macro) => macro.slot !== slot), { slot, key, name, steps }];
     renderMacros();
-    await readAll();
     setNotice(t("macroSaved"));
     log(t("macroSavedLog"));
   } catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
@@ -562,7 +564,6 @@ $("clear-macro").onclick = async () => {
     await saveMacro(slot, key, "", [], 1);
     state.macros = state.macros.filter((macro) => macro.slot !== slot);
     renderMacros();
-    await readAll();
     log(t("macroCleared"));
   }
   catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
