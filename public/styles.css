@@ -44,20 +44,25 @@ button:disabled { opacity: .45; cursor: default; }
 .visual-keyboard { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; overflow: hidden; border: 5px solid #3e3633; border-radius: 14px; background: #090909; box-shadow: inset 0 0 0 3px #756152, 0 8px 18px rgba(0, 0, 0, .3); aspect-ratio: 1280 / 670; }
 .visual-keyboard > img { display: block; width: 100%; height: auto; }
 .keyboard-hotspots { position: absolute; inset: 0; }
-.keyboard-hotspot { position: absolute; padding: 0; border: 2px solid transparent; border-radius: 7%; background: transparent; color: transparent; opacity: .08; transition: opacity .15s ease, border-color .15s ease, box-shadow .15s ease; }
-.keyboard-hotspot:hover, .keyboard-hotspot:focus-visible { opacity: .28; border-color: #ffe7b0; background: rgba(255, 255, 255, .2); outline: none; }
-.keyboard-hotspot.selected { opacity: .45; border-color: #ffd447; box-shadow: 0 0 0 3px rgba(255, 212, 71, .35); }
-.keyboard-hotspot.custom-key { opacity: .16; }
-.keyboard-hotspot.custom-key:hover, .keyboard-hotspot.custom-key:focus-visible, .keyboard-hotspot.custom-key.selected { opacity: .58; border-color: #fff0b8; background: rgba(210, 48, 37, .42); }
-.keyboard-hotspot.mapped { opacity: .42; background: rgba(238, 180, 45, .58); border-color: #ffe38a; }
-.keyboard-hotspot.macro { opacity: .45; background: rgba(41, 145, 89, .58); border-color: #b4f2c8; }
-.keyboard-hotspot.disabled { opacity: .5; background: rgba(45, 45, 45, .65); border-color: #e2e2e2; }
+.keyboard-hotspot { position: absolute; z-index: 1; padding: 0; border: 2px solid transparent; border-radius: 7%; background: transparent; color: transparent; opacity: 0; transition: opacity .15s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease; }
+.keyboard-hotspot:hover, .keyboard-hotspot:focus-visible { opacity: .82; border-color: #fff; background: rgba(255, 255, 255, .24); outline: none; box-shadow: 0 0 0 3px rgba(20, 18, 16, .8); }
+.keyboard-hotspot.mapped { z-index: 2; opacity: .9; background: rgba(255, 178, 0, .52); border: 3px solid #ffb300; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), 0 0 0 3px rgba(30, 22, 10, .85); }
+.keyboard-hotspot.macro { z-index: 2; opacity: .9; background: rgba(0, 161, 91, .55); border: 3px solid #27e58a; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), 0 0 0 3px rgba(5, 35, 22, .9); }
+.keyboard-hotspot.disabled { z-index: 2; opacity: .88; background: rgba(30, 30, 30, .68); border: 3px solid #f2f2f2; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .55), 0 0 0 3px rgba(20, 20, 20, .9); }
+.keyboard-hotspot.mapped::after, .keyboard-hotspot.macro::after, .keyboard-hotspot.disabled::after { position: absolute; top: 4%; right: 4%; display: grid; width: clamp(15px, 2.2vw, 28px); height: clamp(15px, 2.2vw, 28px); place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; font: 900 clamp(9px, 1.2vw, 15px)/1 system-ui, sans-serif; text-shadow: 0 1px 2px #000; }
+.keyboard-hotspot.mapped::after { content: "R"; background: #d48b00; }
+.keyboard-hotspot.macro::after { content: "M"; background: #008d50; }
+.keyboard-hotspot.disabled::after { content: "!"; background: #3f3f3f; }
+.keyboard-hotspot.selected { z-index: 4; opacity: 1; border: 3px solid #fff; background: rgba(255, 214, 47, .3); box-shadow: 0 0 0 3px #17120b, 0 0 0 7px #ffd32a, 0 0 22px 7px rgba(255, 211, 42, .8); }
+.keyboard-hotspot.selected::before { content: ""; position: absolute; inset: 12%; border: 2px dashed #fff; border-radius: 5%; }
+.keyboard-hotspot.custom-key { opacity: .2; }
+.keyboard-hotspot.custom-key:hover, .keyboard-hotspot.custom-key:focus-visible { opacity: .9; border-color: #fff0b8; background: rgba(210, 48, 37, .42); }
 .keyboard-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: #5d4630; }
 .keyboard-legend span { display: inline-flex; gap: 6px; align-items: center; }
 .legend-swatch { width: 14px; height: 14px; display: inline-block; border-radius: 3px; background: #ece4d2; border: 1px solid #8b765a; }
-.legend-swatch.mapped { background: #d8aa3c; }
-.legend-swatch.macro { background: #4a946d; }
-.legend-swatch.disabled { background: #686864; }
+.legend-swatch.mapped { background: #ffb300; border: 2px solid #fff1b3; box-shadow: 0 0 0 2px #684400; }
+.legend-swatch.macro { background: #00a15b; border: 2px solid #c1ffe0; box-shadow: 0 0 0 2px #005b35; }
+.legend-swatch.disabled { background: #303030; border: 2px solid #fff; box-shadow: 0 0 0 2px #111; }
 progress { width: 100%; margin: 8px 0; }
 dialog { width: min(420px, calc(100vw - 36px)); border: 1px solid #48566b; border-radius: 10px; background: #191e28; color: #eef2f7; padding: 20px; }
 dialog::backdrop { background: rgba(0, 0, 0, .65); }
