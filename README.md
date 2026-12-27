@@ -109,7 +109,7 @@ JSON contiene el perfil detectado y los remapeos conocidos.
 
 En **Remapeos del perfil**:
 
-1. Selecciona `A / custom 1` (`0x6c`) o `B / custom 2` (`0x6d`).
+1. Selecciona `B / custom 2` (`0x6c`) o `A / custom 1` (`0x6d`).
 2. Selecciona un destino, por ejemplo `Caps Lock`, o escribe directamente el
    uso HID de seis dígitos.
 3. Pulsa **Aplicar remapeo**.

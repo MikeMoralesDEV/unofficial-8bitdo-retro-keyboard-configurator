@@ -49,8 +49,8 @@ const PHYSICAL_NAMES = {
   0x67: "Numpad =", 0x68: "F13", 0x69: "F14", 0x6a: "F15", 0x6b: "F16"
 };
 const PHYSICAL = [
-  ["A / custom 1", "6c"],
-  ["B / custom 2", "6d"]
+  ["B / custom 2", "6c"],
+  ["A / custom 1", "6d"]
 ];
 for (let i = 0x04; i <= 0x73; i++) {
   if (i === 0x6c || i === 0x6d) continue;
@@ -74,7 +74,7 @@ const TRANSLATIONS = {
     initialNotice: "Conecta el teclado por USB con el interruptor inalámbrico en OFF.",
     readState: "Leer estado", diagnostics: "Diagnóstico", diagnosticsTitle: "Diagnóstico",
     exportJson: "Exportar JSON", loadJson: "Cargar copia JSON", mappingsTitle: "Remapeos del perfil",
-    customKeys: "Las dos teclas custom del teclado 87 son A = <code>0x6c</code> y B = <code>0x6d</code>.",
+    customKeys: "Las dos teclas custom del teclado 87 son B = <code>0x6c</code> y A = <code>0x6d</code>.",
     physicalKey: "Tecla física", destination: "Destino", hidUsage: "Uso HID hexadecimal",
     applyRemap: "Aplicar remapeo", restoreLoaded: "Restaurar copia cargada", disableKey: "Desactivar tecla",
     macrosTitle: "Macros del perfil", macroFormat: "Formato: <code>CTRL+C, delay:100, CTRL+V</code>. Para repetir una tecla usa <code>DOWN:Z, UP:Z</code>.",
@@ -106,7 +106,7 @@ const TRANSLATIONS = {
     initialNotice: "Connect the keyboard by USB with the wireless switch OFF.",
     readState: "Read state", diagnostics: "Diagnostics", diagnosticsTitle: "Diagnostics",
     exportJson: "Export JSON", loadJson: "Load JSON backup", mappingsTitle: "Profile remappings",
-    customKeys: "The Retro Keyboard 87 custom keys are A = <code>0x6c</code> and B = <code>0x6d</code>.",
+    customKeys: "The Retro Keyboard 87 custom keys are B = <code>0x6c</code> and A = <code>0x6d</code>.",
     physicalKey: "Physical key", destination: "Destination", hidUsage: "HID usage hexadecimal",
     applyRemap: "Apply remapping", restoreLoaded: "Restore loaded copy", disableKey: "Disable key",
     macrosTitle: "Profile macros", macroFormat: "Format: <code>CTRL+C, delay:100, CTRL+V</code>. To repeat a key use <code>DOWN:Z, UP:Z</code>.",
@@ -300,7 +300,7 @@ async function saveMacro(slot, key, name, steps, cycles) {
 function fillSelects() {
   for (const [label, value] of PHYSICAL) $("physical-key").add(new Option(label, value));
   for (const [label, value] of PHYSICAL) $("macro-key").add(new Option(label, value));
-  $("macro-key").value = "6d";
+  $("macro-key").value = "6c";
   for (const [label, value] of HID_KEYS) $("target-key").add(new Option(label, value));
   for (const [label] of HID_KEYS.filter(([label]) => label !== "Desactivar")) {
     $("macro-step-key").add(new Option(label, label));
