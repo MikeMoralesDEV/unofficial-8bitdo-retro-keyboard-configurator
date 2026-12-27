@@ -26,18 +26,31 @@ def _pad(payload):
     return list(payload)[:32] + [0] * max(0, 32 - len(payload))
 
 
-def _read_response():
+def _read_response(expected=None):
     deadline = time.monotonic() + 1.5
     while time.monotonic() < deadline:
         response = hid_device.read(33, 200)
         if response and response[0] in (0x54, 0xB1):
-            return bytes(response[1:])
+            payload = bytes(response[1:])
+            if expected is None or payload[0] in expected:
+                return payload
     raise TimeoutError("El teclado no respondió al informe HID")
 
 
 def _command(payload):
     hid_device.write([0x52] + _pad(payload))
-    return _read_response()
+    expected = {
+        0x74: {0xE4},
+        0x76: {0xE4},
+        0x77: {0x8A, 0xE4},
+        0x80: {0x80},
+        0x81: {0x81},
+        0x82: {0x82},
+        0x83: {0x83},
+        0x84: {0x84, 0xE4},
+        0x86: {0x86, 0xE4},
+    }.get(payload[0])
+    return _read_response(expected)
 
 
 def _attention():
@@ -235,7 +248,10 @@ def _write_macro(slot, key, name, steps, cycles):
         with hid_lock:
             _attention()
             response = _command([0x77, key])
-            if len(response) < 2 or response[0:2] != b"\xe4\x08":
+            if len(response) < 2 or (
+                response[0:2] != b"\xe4\x08"
+                and response[0:2] != bytes((0x8A, key))
+            ):
                 raise RuntimeError(f"El teclado no confirmó el borrado de la macro: {response.hex()}")
             _attention()
             response = _command([0x76, 0xA5])
