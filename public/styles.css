@@ -28,6 +28,21 @@ button:disabled { opacity: .45; cursor: default; }
 .file-button input { display: none; }
 .mapping-list, .macro-list { margin-top: 14px; display: grid; gap: 6px; }
 .mapping-item, .macro-item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; background: #11161e; border-radius: 5px; font-family: ui-monospace, monospace; }
+.macro-step-palette { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 12px; border: 1px solid #303a4a; border-radius: 8px; background: #141922; }
+.step-block { min-width: 110px; font-weight: 700; }
+.step-block.character { background: #3878d8; }
+.step-block.down { background: #317b61; }
+.step-block.up { background: #8b5b2e; }
+.step-block.delay { background: #6951a1; }
+.macro-step-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.macro-step { padding: 5px 8px; border-radius: 5px; background: #273247; color: #dce8fb; font-family: ui-monospace, monospace; }
+.diagnostics-output { display: grid; gap: 6px; font-family: ui-monospace, monospace; color: #c4cedd; }
+progress { width: 100%; margin: 8px 0; }
+dialog { width: min(420px, calc(100vw - 36px)); border: 1px solid #48566b; border-radius: 10px; background: #191e28; color: #eef2f7; padding: 20px; }
+dialog::backdrop { background: rgba(0, 0, 0, .65); }
+dialog h3 { margin: 0 0 12px; }
+details { margin-top: 12px; color: #c4cedd; }
+summary { cursor: pointer; color: #aab4c3; }
 .log-card { margin-top: 16px; }
 pre { min-height: 90px; max-height: 220px; overflow: auto; white-space: pre-wrap; color: #a9d6a0; }
 code { color: #ffd37b; }

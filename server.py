@@ -5,13 +5,14 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
 import os
+import sys
 import threading
 import time
 
 import hid
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 PORT = int(os.environ.get("PORT", "80"))
 VENDOR_ID = 0x2DC8
 PRODUCT_IDS = {0x5200, 0x5201, 0x5209}
@@ -123,35 +124,96 @@ def _read_state():
         return {"profile": profile, "mappings": mappings, "macros": []}
 
 
+def _validate_usage(usage):
+    if not isinstance(usage, str) or len(usage) != 6:
+        raise ValueError("El uso HID debe contener exactamente 3 bytes hexadecimales")
+    try:
+        bytes.fromhex(usage)
+    except ValueError as error:
+        raise ValueError("El uso HID debe contener exactamente 3 bytes hexadecimales") from error
+
+
+def _validate_macro(slot, key, name, steps, cycles):
+    if not 0 <= int(slot) < 8:
+        raise ValueError("La ranura de macro debe estar entre 0 y 7")
+    if not 0x04 <= int(key) <= 0x73:
+        raise ValueError("La tecla disparadora no es una posición física válida")
+    if not isinstance(name, str) or len(name) > 14:
+        raise ValueError("El nombre de macro admite como máximo 14 caracteres")
+    cycles = int(cycles)
+    if not 0 <= cycles <= 255:
+        raise ValueError("Las repeticiones deben estar entre 0 y 255")
+    if not isinstance(steps, list) or len(steps) > 200:
+        raise ValueError("La macro debe contener entre 0 y 200 pasos")
+    allowed_types = {0x01, 0x03, 0x0F, 0x81, 0x83}
+    for step in steps:
+        if not isinstance(step, dict):
+            raise ValueError("Cada paso de macro debe ser un objeto")
+        step_type = int(step["type"])
+        value = int(step["value"])
+        if step_type not in allowed_types:
+            raise ValueError(f"Tipo de paso no permitido: 0x{step_type:02x}")
+        if not 0 <= value <= 0xFFFF:
+            raise ValueError("El valor de un paso debe estar entre 0 y 65535")
+
+
 def _remap(physical, usage):
     _require_device()
+    physical = int(physical)
+    if not 0x04 <= physical <= 0x73:
+        raise ValueError("La posición física debe estar entre 0x04 y 0x73")
+    _validate_usage(usage)
     usage_bytes = bytes.fromhex(usage)
-    if len(usage_bytes) != 3:
-        raise ValueError("El uso HID debe contener exactamente 3 bytes")
     with hid_lock:
         for _ in range(2):
             _attention()
             response = _command([0xFA, 0x03, 0x0C, 0x00, 0xAA, 0x09, 0x71, physical, *usage_bytes])
-            if len(response) > 2 and response[2] == 0x08:
+            if len(response) > 1 and response[1] == 0x08:
                 break
         else:
             raise RuntimeError(f"El teclado no confirmó el remapeo: {response.hex()}")
         response = _command([0x76, 0xA5])
-        if len(response) < 3 or response[0:3] != b"\x54\xe4\x08":
+        if len(response) < 2 or response[0:2] != b"\xe4\x08":
             raise RuntimeError(f"El teclado no confirmó la finalización: {response.hex()}")
+        _attention()
+        verified = _command([0x83, physical])
+        actual = bytes(verified[2:5]).hex()
+        if actual != usage.lower():
+            raise RuntimeError(
+                f"El teclado confirmó la escritura, pero devolvió {actual} en vez de {usage.lower()}"
+            )
+        return actual
 
 
 def _write_macro(slot, key, name, steps, cycles):
     _require_device()
+    _validate_macro(slot, key, name, steps, cycles)
+    if not name and not steps:
+        with hid_lock:
+            _attention()
+            response = _command([0x77, key])
+            if len(response) < 2 or response[0:2] != b"\xe4\x08":
+                raise RuntimeError(f"El teclado no confirmó el borrado de la macro: {response.hex()}")
+            _attention()
+            response = _command([0x76, 0xA5])
+            if len(response) < 2 or response[0:2] != b"\xe4\x08":
+                raise RuntimeError(f"El teclado no confirmó la finalización: {response.hex()}")
+        return
+    cycles = int(cycles)
+    if cycles == 0:
+        cycles = 0xFF
+    if not 1 <= cycles <= 0xFF:
+        raise ValueError("Las repeticiones deben estar entre 0 y 255")
     encoded = []
     for step in steps:
         encoded.extend((int(step["type"]), int(step["value"]) & 0xFF, (int(step["value"]) >> 8) & 0xFF))
     if len(encoded) > 600:
         raise ValueError("La macro supera el límite seguro de 200 pasos")
-    name_bytes = b"".join(ord(character).to_bytes(2, "big") for character in name[:30])
+    name_bytes = b"".join(ord(character).to_bytes(2, "big") for character in name[:14])
     with hid_lock:
         _attention()
-        _command([0x74, key, min(30, len(name)), *name_bytes[:60]])
+        _command([0x74, key, len(name_bytes), *name_bytes])
+        time.sleep(0.05)
         if len(encoded) <= 21:
             _command([0x76, key, 0, 0, 0, 0x1A, 0x01, cycles, 0, len(steps), *encoded])
         else:
@@ -161,8 +223,9 @@ def _write_macro(slot, key, name, steps, cycles):
                 chunk = encoded[offset:offset + 24]
                 _command([0x76, 0x01, (offset + 4) & 0xFF, (offset + 4) >> 8, 0x18, *chunk])
                 offset += len(chunk)
+        time.sleep(0.05)
         response = _command([0x76, 0xA5])
-        if len(response) < 3 or response[0:3] != b"\x54\xe4\x08":
+        if len(response) < 2 or response[0:2] != b"\xe4\x08":
             raise RuntimeError(f"El teclado no confirmó la macro: {response.hex()}")
 
 
@@ -201,6 +264,19 @@ class AppHandler(SimpleHTTPRequestHandler):
             ]
             _json_response(self, 200, devices)
             return
+        if self.path == "/api/diagnostics":
+            with hid_lock:
+                _json_response(self, 200, {
+                    "connected": hid_device is not None,
+                    "device": hid_info,
+                    "vendorId": VENDOR_ID,
+                    "supportedProductIds": sorted(PRODUCT_IDS),
+                    "configurationUsagePage": CONFIG_USAGE_PAGE,
+                    "outputReport": 0x52,
+                    "inputReport": 0x54,
+                    "transport": "hidapi nativo",
+                })
+            return
         if self.path == "/api/state":
             try:
                 _json_response(self, 200, _read_state())
@@ -222,8 +298,8 @@ class AppHandler(SimpleHTTPRequestHandler):
                 _json_response(self, 200, {"ok": True})
                 return
             if self.path == "/api/remap":
-                _remap(int(payload["physical"], 16), payload["usage"])
-                _json_response(self, 200, {"ok": True})
+                actual = _remap(int(payload["physical"], 16), payload["usage"])
+                _json_response(self, 200, {"ok": True, "usage": actual})
                 return
             if self.path == "/api/macro":
                 _write_macro(
@@ -243,7 +319,7 @@ class AppHandler(SimpleHTTPRequestHandler):
 def main():
     server = ThreadingHTTPServer(("0.0.0.0", PORT), AppHandler)
     print("8BitDo Custom Software: http://localhost:%d" % PORT)
-    print("El acceso HID se realiza desde Chrome/Edge mediante WebHID.")
+    print("El acceso HID se realiza mediante el puente nativo hidapi.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -10,70 +10,114 @@
   <main>
     <header>
       <div>
-        <h1>Unofficial 8BitDo Retro Keyboard Configurator</h1>
-        <p class="muted">Configurador local para Retro Mechanical Keyboard 87/108</p>
+        <h1 data-i18n="title">Unofficial 8BitDo Retro Keyboard Configurator</h1>
+        <p class="muted" data-i18n="subtitle">Configurador local para Retro Mechanical Keyboard 87/108</p>
       </div>
       <div class="actions">
-        <button id="connect">Conectar teclado</button>
-        <button id="disconnect" class="secondary" disabled>Desconectar</button>
+        <label><span data-i18n="language">Idioma</span><select id="language"><option value="es">Español</option><option value="en">English</option></select></label>
+        <button id="connect" data-i18n="connect">Conectar teclado</button>
+        <button id="disconnect" class="secondary" disabled data-i18n="disconnect">Desconectar</button>
       </div>
     </header>
 
-    <section id="notice" class="notice">Conecta el teclado por USB con el interruptor inalámbrico en OFF.</section>
+    <section id="notice" class="notice" data-i18n="initialNotice">Conecta el teclado por USB con el interruptor inalámbrico en OFF.</section>
     <section id="device-card" class="card hidden">
-      <div><strong>Dispositivo:</strong> <span id="device-name">-</span></div>
-      <div><strong>VID/PID:</strong> <span id="device-id">-</span></div>
-      <div><strong>Informes salida:</strong> <span id="device-reports">-</span></div>
-      <div><strong>Perfil:</strong> <span id="profile-name">-</span></div>
+      <div><strong data-i18n="device">Dispositivo:</strong> <span id="device-name">-</span></div>
+      <div><strong data-i18n="vidPid">VID/PID:</strong> <span id="device-id">-</span></div>
+      <div><strong data-i18n="reports">Informes salida:</strong> <span id="device-reports">-</span></div>
+      <div><strong data-i18n="profile">Perfil:</strong> <span id="profile-name">-</span></div>
       <div class="actions">
-        <button id="refresh" class="secondary">Leer estado</button>
-        <button id="backup" class="secondary">Exportar JSON</button>
-        <label class="file-button secondary">Importar JSON<input id="restore" type="file" accept=".json"></label>
+        <button id="refresh" class="secondary" data-i18n="readState">Leer estado</button>
+        <button id="diagnostics" class="secondary" data-i18n="diagnostics">Diagnóstico</button>
+        <button id="backup" class="secondary" data-i18n="exportJson">Exportar JSON</button>
+        <label class="file-button secondary"><span data-i18n="loadJson">Cargar copia JSON</span><input id="restore" type="file" accept=".json"></label>
       </div>
     </section>
 
     <section id="workspace" class="hidden">
+      <section id="diagnostics-card" class="card hidden">
+        <h2 data-i18n="diagnosticsTitle">Diagnóstico</h2>
+        <div id="diagnostics-output" class="diagnostics-output"></div>
+      </section>
       <div class="grid">
         <section class="card">
-          <h2>Remapeos del perfil</h2>
-          <p class="muted">Las dos teclas custom del teclado 87 son B = <code>0x6c</code> y A = <code>0x6d</code>.</p>
+          <h2 data-i18n="mappingsTitle">Remapeos del perfil</h2>
+          <p class="muted" data-i18n-html="customKeys">Las dos teclas custom del teclado 87 son A = <code>0x6c</code> y B = <code>0x6d</code>.</p>
           <div class="row">
-            <label>Tecla física<select id="physical-key"></select></label>
-            <label>Destino<select id="target-key"></select></label>
+            <label><span data-i18n="physicalKey">Tecla física</span><select id="physical-key"></select></label>
+            <label><span data-i18n="destination">Destino</span><select id="target-key"></select></label>
           </div>
           <div class="row">
-            <label>Uso HID hexadecimal<input id="target-usage" placeholder="070029"></label>
-            <button id="apply-remap">Aplicar remapeo</button>
+            <label><span data-i18n="hidUsage">Uso HID hexadecimal</span><input id="target-usage" placeholder="070029"></label>
+            <button id="apply-remap" data-i18n="applyRemap">Aplicar remapeo</button>
           </div>
           <div class="row">
-            <button id="reset-key" class="secondary">Restaurar original</button>
-            <button id="disable-key" class="danger">Desactivar tecla</button>
+            <button id="reset-key" class="secondary" disabled data-i18n="restoreLoaded">Restaurar copia cargada</button>
+            <button id="disable-key" class="danger" data-i18n="disableKey">Desactivar tecla</button>
           </div>
           <div id="mappings" class="mapping-list"></div>
         </section>
 
         <section class="card">
-          <h2>Macros del perfil</h2>
-          <p class="muted">Formato: <code>CTRL+C, delay:100, CTRL+V</code>. También admite <code>DOWN:A, UP:A</code>.</p>
-          <label>Ranura<select id="macro-slot"></select></label>
-          <label>Tecla que dispara<input id="macro-key" value="0x6c" placeholder="0x6c"></label>
-          <label>Nombre<input id="macro-name" maxlength="30" placeholder="Mi macro"></label>
-          <label>Repeticiones (0 = infinito)<input id="macro-cycles" type="number" min="0" max="255" value="1"></label>
-          <label>Pasos<textarea id="macro-steps" rows="7" placeholder="CTRL+C, delay:100, CTRL+V"></textarea></label>
+          <h2 data-i18n="macrosTitle">Macros del perfil</h2>
+          <p class="muted" data-i18n-html="macroFormat">Formato: <code>CTRL+C, delay:100, CTRL+V</code>. Para repetir una tecla usa <code>DOWN:Z, UP:Z</code>.</p>
+          <label><span data-i18n="slot">Ranura</span><select id="macro-slot"></select></label>
+          <label><span data-i18n="triggerKey">Tecla que dispara</span><select id="macro-key"></select></label>
+          <label><span data-i18n="name">Nombre</span><input id="macro-name" maxlength="30" placeholder="Mi macro"></label>
+          <label><span data-i18n="repetitions">Repeticiones (0 = infinito)</span><input id="macro-cycles" type="number" min="0" max="255" value="1"></label>
+          <button id="macro-steps-toggle" class="secondary" type="button" data-i18n="steps">PASOS</button>
+          <div id="macro-step-palette" class="macro-step-palette hidden">
+            <button class="step-block character" data-step-action="character" type="button" data-i18n="character">CARÁCTER</button>
+            <button class="step-block down" data-step-action="down" type="button">DOWN</button>
+            <button class="step-block up" data-step-action="up" type="button">UP</button>
+            <button class="step-block delay" data-step-action="delay" type="button">DELAY</button>
+          </div>
+          <div id="macro-step-list" class="macro-step-list"></div>
+          <dialog id="macro-step-dialog">
+            <h3 id="macro-dialog-title" data-i18n="configureStep">Configurar paso</h3>
+            <label id="macro-dialog-key-label"><span data-i18n="key">Tecla</span>
+              <select id="macro-step-key"></select>
+            </label>
+            <label id="macro-dialog-delay-label" class="hidden"><span data-i18n="seconds">Segundos</span>
+              <input id="macro-step-delay" type="number" min="0" step="0.01" value="0.1">
+            </label>
+            <div class="row">
+              <button id="macro-dialog-cancel" class="secondary" type="button" data-i18n="cancel">Cancelar</button>
+              <button id="macro-dialog-add" type="button" data-i18n="add">Añadir</button>
+            </div>
+          </dialog>
+          <details>
+            <summary data-i18n="advancedEditing">Edición manual avanzada</summary>
+            <p class="muted" data-i18n-html="advancedExamples">Ejemplos: <code>CTRL+C, delay:100, CTRL+V</code> o <code>DOWN:Z, UP:Z</code>.</p>
+            <textarea id="macro-steps" rows="5" data-i18n-placeholder="stepsPlaceholder" placeholder="Añade pasos arriba o escribe la secuencia manualmente"></textarea>
+          </details>
           <div class="row">
-            <button id="save-macro">Guardar macro</button>
-            <button id="clear-macro" class="danger">Borrar ranura</button>
+            <button id="save-macro" data-i18n="saveMacro">Guardar macro</button>
+            <button id="clear-macro" class="danger" data-i18n="clearSlot">Borrar ranura</button>
           </div>
           <div id="macros" class="macro-list"></div>
         </section>
       </div>
     </section>
 
+    <dialog id="restore-dialog">
+      <h3 data-i18n="restoreTitle">Restaurar perfil</h3>
+      <p id="restore-dialog-message" data-i18n="restoreMessage">Esta acción sobrescribirá todas las asignaciones actuales del perfil. Se descargará una copia de seguridad antes de continuar. Las macros no se modificarán.</p>
+      <progress id="restore-progress" max="1" value="0"></progress>
+      <p id="restore-progress-label" class="muted"></p>
+      <div class="row">
+        <button id="restore-dialog-cancel" class="secondary" type="button" data-i18n="cancel">Cancelar</button>
+        <button id="restore-dialog-confirm" class="danger" type="button" data-i18n="restoreProfile">Restaurar perfil</button>
+      </div>
+    </dialog>
+
     <section class="card log-card">
-      <h2>Registro</h2>
+      <h2 data-i18n="logTitle">Registro</h2>
       <pre id="log"></pre>
     </section>
   </main>
+  <script src="macro-parser.js"></script>
+  <script src="restore.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

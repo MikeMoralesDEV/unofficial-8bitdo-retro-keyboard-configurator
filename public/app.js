@@ -24,14 +24,132 @@ const HID_KEYS = [
   ["Right Ctrl", "07e400"], ["Right Shift", "07e500"], ["Right Alt", "07e600"],
   ["Right Win", "07e700"], ["Desactivar", "070000"]
 ];
-const PHYSICAL = [["B / custom 1", "6c"], ["A / custom 2", "6d"]];
-for (let i = 0x04; i <= 0x73; i++) PHYSICAL.push([`Matriz 0x${i.toString(16).padStart(2, "0")}`, i.toString(16).padStart(2, "0")]);
+const PHYSICAL_NAMES = {
+  0x04: "A", 0x05: "B", 0x06: "C", 0x07: "D", 0x08: "E", 0x09: "F",
+  0x0a: "G", 0x0b: "H", 0x0c: "I", 0x0d: "J", 0x0e: "K", 0x0f: "L",
+  0x10: "M", 0x11: "N", 0x12: "O", 0x13: "P", 0x14: "Q", 0x15: "R",
+  0x16: "S", 0x17: "T", 0x18: "U", 0x19: "V", 0x1a: "W", 0x1b: "X",
+  0x1c: "Y", 0x1d: "Z",
+  0x1e: "1", 0x1f: "2", 0x20: "3", 0x21: "4", 0x22: "5", 0x23: "6",
+  0x24: "7", 0x25: "8", 0x26: "9", 0x27: "0",
+  0x28: "Enter", 0x29: "Esc", 0x2a: "Backspace", 0x2b: "Tab", 0x2c: "Space",
+  0x2d: "-", 0x2e: "=", 0x2f: "[", 0x30: "]", 0x31: "\\", 0x32: "Non-US #",
+  0x33: ";", 0x34: "'", 0x35: "`", 0x36: ",", 0x37: ".", 0x38: "/",
+  0x39: "Bloq Mayús", 0x3a: "F1", 0x3b: "F2", 0x3c: "F3", 0x3d: "F4",
+  0x3e: "F5", 0x3f: "F6", 0x40: "F7", 0x41: "F8", 0x42: "F9", 0x43: "F10",
+  0x44: "F11", 0x45: "F12", 0x46: "Print Screen", 0x47: "Scroll Lock",
+  0x48: "Pause", 0x49: "Insert", 0x4a: "Home", 0x4b: "Page Up",
+  0x4c: "Delete", 0x4d: "End", 0x4e: "Page Down", 0x4f: "Flecha derecha",
+  0x50: "Flecha izquierda", 0x51: "Flecha abajo", 0x52: "Flecha arriba",
+  0x53: "Num Lock", 0x54: "Numpad /", 0x55: "Numpad *", 0x56: "Numpad -",
+  0x57: "Numpad +", 0x58: "Numpad Enter", 0x59: "Numpad 1", 0x5a: "Numpad 2",
+  0x5b: "Numpad 3", 0x5c: "Numpad 4", 0x5d: "Numpad 5", 0x5e: "Numpad 6",
+  0x5f: "Numpad 7", 0x60: "Numpad 8", 0x61: "Numpad 9", 0x62: "Numpad 0",
+  0x63: "Numpad .", 0x64: "Non-US \\", 0x65: "Application", 0x66: "Power",
+  0x67: "Numpad =", 0x68: "F13", 0x69: "F14", 0x6a: "F15", 0x6b: "F16"
+};
+const PHYSICAL = [
+  ["A / custom 1", "6c"],
+  ["B / custom 2", "6d"]
+];
+for (let i = 0x04; i <= 0x73; i++) {
+  if (i === 0x6c || i === 0x6d) continue;
+  const code = i.toString(16).padStart(2, "0");
+  PHYSICAL.push([PHYSICAL_NAMES[i] ? `${PHYSICAL_NAMES[i]} (0x${code})` : `Especial sin confirmar (0x${code})`, code]);
+}
 
 let device = null;
 let pending = null;
 let state = { profile: "", mappings: {}, macros: [] };
+let loadedProfile = null;
+let currentLanguage = "es";
 const $ = (id) => document.getElementById(id);
 const log = (message) => { $("log").textContent = `${new Date().toLocaleTimeString()} ${message}\n` + $("log").textContent; };
+const TRANSLATIONS = {
+  es: {
+    title: "Configurador no oficial de 8BitDo Retro Keyboard",
+    subtitle: "Configurador local para Retro Mechanical Keyboard 87/108",
+    language: "Idioma", device: "Dispositivo:", vidPid: "VID/PID:", reports: "Informes salida:", profile: "Perfil:",
+    connect: "Conectar teclado", disconnect: "Desconectar",
+    initialNotice: "Conecta el teclado por USB con el interruptor inalámbrico en OFF.",
+    readState: "Leer estado", diagnostics: "Diagnóstico", diagnosticsTitle: "Diagnóstico",
+    exportJson: "Exportar JSON", loadJson: "Cargar copia JSON", mappingsTitle: "Remapeos del perfil",
+    customKeys: "Las dos teclas custom del teclado 87 son A = <code>0x6c</code> y B = <code>0x6d</code>.",
+    physicalKey: "Tecla física", destination: "Destino", hidUsage: "Uso HID hexadecimal",
+    applyRemap: "Aplicar remapeo", restoreLoaded: "Restaurar copia cargada", disableKey: "Desactivar tecla",
+    macrosTitle: "Macros del perfil", macroFormat: "Formato: <code>CTRL+C, delay:100, CTRL+V</code>. Para repetir una tecla usa <code>DOWN:Z, UP:Z</code>.",
+    slot: "Ranura", triggerKey: "Tecla que dispara", name: "Nombre", repetitions: "Repeticiones (0 = infinito)",
+    steps: "PASOS", character: "CARÁCTER", configureStep: "Configurar paso", key: "Tecla", seconds: "Segundos", add: "Añadir",
+    advancedEditing: "Edición manual avanzada", advancedExamples: "Ejemplos: <code>CTRL+C, delay:100, CTRL+V</code> o <code>DOWN:Z, UP:Z</code>.",
+    stepsPlaceholder: "Añade pasos arriba o escribe la secuencia manualmente",
+    saveMacro: "Guardar macro", clearSlot: "Borrar ranura",
+    logTitle: "Registro", restoreTitle: "Restaurar perfil", noMappings: "No hay remapeos guardados.",
+    noMacros: "No hay macros cargadas en esta sesión.", reading: "Leyendo configuración...",
+    stateRead: "Estado leído. Exporta una copia antes de escribir.",
+    mustRead: "Lee el estado antes de escribir.", invalidUsage: "El uso HID debe tener 6 caracteres hexadecimales.",
+    delayError: "El retardo debe ser un número de segundos igual o mayor que cero.",
+    loaded: "Copia cargada. Puedes restaurar sus asignaciones con el botón correspondiente.",
+    restoreSame: "El teclado ya coincide con la copia cargada.", restored: "Perfil restaurado desde la copia cargada.",
+    macroSaved: "Macro guardada. Activa el modo macro con el botón del corazón en la parte superior del teclado.",
+    macroCleared: "Ranura de macro limpiada y verificada mediante una nueva lectura.",
+    clearConfirm: "¿Borrar la macro seleccionada? Esta acción no se puede deshacer automáticamente.",
+    noActiveProfile: "(sin perfil activo)", loadFirst: "Carga primero una copia JSON.",
+    macroSavedLog: "Macro guardada en el perfil. Activa el modo macro con el botón del corazón.",
+    restoreMessage: "Esta acción sobrescribirá todas las asignaciones actuales del perfil. Se descargará una copia de seguridad antes de continuar. Las macros no se modificarán.",
+    cancel: "Cancelar", restoreProfile: "Restaurar perfil"
+  },
+  en: {
+    title: "Unofficial 8BitDo Retro Keyboard Configurator",
+    subtitle: "Local configurator for Retro Mechanical Keyboard 87/108",
+    language: "Language", device: "Device:", vidPid: "VID/PID:", reports: "Output reports:", profile: "Profile:",
+    connect: "Connect keyboard", disconnect: "Disconnect",
+    initialNotice: "Connect the keyboard by USB with the wireless switch OFF.",
+    readState: "Read state", diagnostics: "Diagnostics", diagnosticsTitle: "Diagnostics",
+    exportJson: "Export JSON", loadJson: "Load JSON backup", mappingsTitle: "Profile remappings",
+    customKeys: "The Retro Keyboard 87 custom keys are A = <code>0x6c</code> and B = <code>0x6d</code>.",
+    physicalKey: "Physical key", destination: "Destination", hidUsage: "HID usage hexadecimal",
+    applyRemap: "Apply remapping", restoreLoaded: "Restore loaded copy", disableKey: "Disable key",
+    macrosTitle: "Profile macros", macroFormat: "Format: <code>CTRL+C, delay:100, CTRL+V</code>. To repeat a key use <code>DOWN:Z, UP:Z</code>.",
+    slot: "Slot", triggerKey: "Trigger key", name: "Name", repetitions: "Repetitions (0 = infinite)",
+    steps: "STEPS", character: "CHARACTER", configureStep: "Configure step", key: "Key", seconds: "Seconds", add: "Add",
+    advancedEditing: "Advanced manual editing", advancedExamples: "Examples: <code>CTRL+C, delay:100, CTRL+V</code> or <code>DOWN:Z, UP:Z</code>.",
+    stepsPlaceholder: "Add steps above or type the sequence manually",
+    saveMacro: "Save macro", clearSlot: "Clear slot",
+    logTitle: "Log", restoreTitle: "Restore profile", noMappings: "No saved remappings.",
+    noMacros: "No macros loaded in this session.", reading: "Reading configuration...",
+    stateRead: "State read. Export a copy before writing.",
+    mustRead: "Read the state before writing.", invalidUsage: "The HID usage must contain 6 hexadecimal characters.",
+    delayError: "The delay must be a number of seconds greater than or equal to zero.",
+    loaded: "Copy loaded. You can restore its assignments with the corresponding button.",
+    restoreSame: "The keyboard already matches the loaded copy.", restored: "Profile restored from the loaded copy.",
+    macroSaved: "Macro saved. Activate macro mode with the heart button on top of the keyboard.",
+    macroCleared: "Macro slot cleared and checked with a new read.",
+    clearConfirm: "Delete the selected macro? This action cannot be undone automatically.",
+    noActiveProfile: "(no active profile)", loadFirst: "Load a JSON copy first.",
+    macroSavedLog: "Macro saved to the profile. Activate macro mode with the heart button.",
+    restoreMessage: "This will overwrite all current profile assignments. A backup will be downloaded before continuing. Macros will not be changed.",
+    cancel: "Cancel", restoreProfile: "Restore profile"
+  }
+};
+function applyLanguage(language) {
+  const selected = TRANSLATIONS[language] ? language : "es";
+  currentLanguage = selected;
+  document.documentElement.lang = selected;
+  $("language").value = selected;
+  for (const element of document.querySelectorAll("[data-i18n]")) {
+    element.textContent = TRANSLATIONS[selected][element.dataset.i18n];
+  }
+  for (const element of document.querySelectorAll("[data-i18n-html]")) {
+    element.innerHTML = TRANSLATIONS[selected][element.dataset.i18nHtml];
+  }
+  for (const element of document.querySelectorAll("[data-i18n-placeholder]")) {
+    element.placeholder = TRANSLATIONS[selected][element.dataset.i18nPlaceholder];
+  }
+  localStorage.setItem("configurator-language", selected);
+}
+function t(key) {
+  return TRANSLATIONS[currentLanguage][key] || TRANSLATIONS.es[key] || key;
+}
 const bytes = (values) => new Uint8Array([...values, ...Array(32 - values.length).fill(0)]);
 const hex = (data) => [...data].map((n) => n.toString(16).padStart(2, "0")).join("");
 const fromHex = (value) => Uint8Array.from((value.match(/.{1,2}/g) || []).map((x) => parseInt(x, 16)));
@@ -86,7 +204,7 @@ async function readProfile() {
   await attention();
   const response = await command([0x80]);
   state.profile = (response[2] === 0x10 || response[2] === 0x0a) ? decodeUtf16(response) : "";
-  $("profile-name").textContent = state.profile || "(sin perfil activo)";
+  $("profile-name").textContent = state.profile || t("noActiveProfile");
 }
 
 async function readMappings() {
@@ -114,39 +232,13 @@ async function readMappings() {
 function renderMappings() {
   $("mappings").innerHTML = "";
   const entries = Object.entries(state.mappings);
-  if (!entries.length) { $("mappings").textContent = "No hay remapeos guardados."; return; }
+  if (!entries.length) { $("mappings").textContent = t("noMappings"); return; }
   for (const [key, usage] of entries) {
     const item = document.createElement("div");
     item.className = "mapping-item";
     item.textContent = `0x${key} -> ${hidName(usage)} (${usage})`;
     $("mappings").appendChild(item);
   }
-}
-
-function parseMacroSteps(text) {
-  const result = [];
-  const names = Object.fromEntries(HID_KEYS.map(([name, usage]) => [name.toUpperCase(), parseInt(usage.slice(2, 4), 16)]));
-  for (const raw of text.split(",").map((x) => x.trim()).filter(Boolean)) {
-    const delay = raw.match(/^delay\s*:\s*(\d+)$/i);
-    if (delay) { result.push({ type: 0x0f, value: Math.min(65535, Number(delay[1])) }); continue; }
-    const direct = raw.match(/^(DOWN|UP)\s*:\s*(.+)$/i);
-    const token = (direct ? direct[2] : raw).toUpperCase();
-    const usage = names[token] ?? (token.match(/^0X([0-9A-F]{2})$/) ? parseInt(token.slice(2), 16) : null);
-    if (usage === null) throw new Error(`Paso no reconocido: ${raw}`);
-    const down = !direct || direct[1].toUpperCase() === "DOWN";
-    const modifier = usage >= 0xe0 && usage <= 0xe7;
-    result.push({ type: down ? (modifier ? 0x83 : 0x81) : (modifier ? 0x03 : 0x01), value: usage });
-    if (!direct) result.push({ type: modifier ? 0x03 : 0x01, value: usage });
-  }
-  return result;
-}
-
-function encodeMacroSteps(steps) {
-  const output = [];
-  for (const step of steps) {
-    output.push(step.type, step.value & 0xff, (step.value >> 8) & 0xff);
-  }
-  return output;
 }
 
 async function readMacros() {
@@ -170,16 +262,29 @@ async function readMacros() {
 
 function renderMacros() {
   $("macros").innerHTML = "";
-  if (!state.macros.length) { $("macros").textContent = "No hay macros leídas."; return; }
+  if (!state.macros.length) { $("macros").textContent = t("noMacros"); return; }
   for (const macro of state.macros) {
     const item = document.createElement("div"); item.className = "macro-item";
-    item.textContent = `#${macro.slot + 1} ${macro.name || "(sin nombre)"} - ${macro.steps.length} pasos`;
+    const trigger = macro.key === undefined ? "" : ` · 0x${macro.key.toString(16)}`;
+    item.textContent = `#${macro.slot + 1} ${macro.name || "(sin nombre)"}${trigger} - ${macro.steps.length} pasos`;
     $("macros").appendChild(item);
   }
 }
 
+function renderMacroStepList() {
+  const list = $("macro-step-list");
+  list.innerHTML = "";
+  const steps = $("macro-steps").value.split(",").map((step) => step.trim()).filter(Boolean);
+  for (const step of steps) {
+    const item = document.createElement("span");
+    item.className = "macro-step";
+    item.textContent = step;
+    list.appendChild(item);
+  }
+}
+
 async function remap(physical, usage) {
-  await api("/api/remap", {
+  return api("/api/remap", {
     method: "POST",
     body: JSON.stringify({ physical: physical.toString(16), usage })
   });
@@ -194,19 +299,24 @@ async function saveMacro(slot, key, name, steps, cycles) {
 
 function fillSelects() {
   for (const [label, value] of PHYSICAL) $("physical-key").add(new Option(label, value));
+  for (const [label, value] of PHYSICAL) $("macro-key").add(new Option(label, value));
+  $("macro-key").value = "6d";
   for (const [label, value] of HID_KEYS) $("target-key").add(new Option(label, value));
+  for (const [label] of HID_KEYS.filter(([label]) => label !== "Desactivar")) {
+    $("macro-step-key").add(new Option(label, label));
+  }
   for (let i = 0; i < 8; i++) $("macro-slot").add(new Option(`Ranura ${i + 1}`, i));
 }
 
 async function readAll() {
-  setNotice("Leyendo configuración...");
+  setNotice(t("reading"));
   const remoteState = await api("/api/state");
-  state = { ...state, ...remoteState };
-  $("profile-name").textContent = state.profile || "(sin perfil activo)";
+  state = { ...state, profile: remoteState.profile, mappings: remoteState.mappings };
+  $("profile-name").textContent = state.profile || t("noActiveProfile");
   renderMappings();
   renderMacros();
   state.readAt = Date.now();
-  setNotice("Estado leído. Exporta una copia antes de escribir.");
+  setNotice(t("stateRead"));
   log(`Perfil "${state.profile}", ${Object.keys(state.mappings).length} remapeos, ${state.macros.length} macros.`);
 }
 
@@ -215,13 +325,38 @@ function backup() {
   const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "8bitdo-backup.json"; link.click();
 }
 
+function backupBeforeRestore() {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "8bitdo-before-restore.json";
+  link.click();
+}
+
+function showRestoreDialog() {
+  return new Promise((resolve) => {
+    const dialog = $("restore-dialog");
+    $("restore-progress").value = 0;
+    $("restore-progress").max = 1;
+    $("restore-progress-label").textContent = "";
+    const finish = (confirmed) => {
+      dialog.close();
+      resolve(confirmed);
+    };
+    $("restore-dialog-cancel").onclick = () => finish(false);
+    $("restore-dialog-confirm").onclick = () => finish(true);
+    dialog.oncancel = () => finish(false);
+    dialog.showModal();
+  });
+}
+
 async function connect() {
   device = await api("/api/connect", { method: "POST", body: "{}" });
   $("device-name").textContent = device.productName || "8BitDo";
   $("device-id").textContent = `0x${VID.toString(16)} / 0x${device.productId.toString(16)}`;
   $("device-card").classList.remove("hidden"); $("workspace").classList.remove("hidden");
   $("connect").disabled = true; $("disconnect").disabled = false;
-  $("device-reports").textContent = "HID nativo / página 0x8c";
+  $("device-reports").textContent = currentLanguage === "en" ? "Native HID / page 0x8c" : "HID nativo / página 0x8c";
   await readAll();
 }
 
@@ -232,45 +367,144 @@ $("disconnect").onclick = async () => { await api("/api/disconnect", { method: "
 $("refresh").onclick = () => readAll().catch((e) => { setNotice(e.message, true); log(`ERROR: ${e.message}`); });
 $("backup").onclick = backup;
 $("target-key").onchange = () => $("target-usage").value = $("target-key").value;
+let selectedMacroStep = null;
+$("macro-steps-toggle").onclick = () => $("macro-step-palette").classList.toggle("hidden");
+for (const button of document.querySelectorAll("[data-step-action]")) {
+  button.onclick = () => {
+    selectedMacroStep = button.dataset.stepAction;
+    $("macro-dialog-title").textContent = `Configurar ${button.textContent}`;
+    const isDelay = selectedMacroStep === "delay";
+    $("macro-dialog-key-label").classList.toggle("hidden", isDelay);
+    $("macro-dialog-delay-label").classList.toggle("hidden", !isDelay);
+    $("macro-step-dialog").showModal();
+  };
+}
+$("macro-dialog-cancel").onclick = () => $("macro-step-dialog").close();
+$("macro-dialog-add").onclick = () => {
+  const type = selectedMacroStep;
+  if (!type) return;
+  let tokens;
+  if (type === "delay") {
+    const seconds = Number($("macro-step-delay").value);
+    if (!Number.isFinite(seconds) || seconds < 0) {
+      setNotice(t("delayError"), true);
+      return;
+    }
+    tokens = [`delay:${Math.min(65535, Math.round(seconds * 1000))}`];
+  } else {
+    const key = $("macro-step-key").value;
+    tokens = type === "character" ? [`DOWN:${key}`, `UP:${key}`] : [`${type.toUpperCase()}:${key}`];
+  }
+  const current = $("macro-steps").value.trim();
+  $("macro-steps").value = current ? `${current}, ${tokens.join(", ")}` : tokens.join(", ");
+  renderMacroStepList();
+  $("macro-step-dialog").close();
+};
+$("macro-steps").oninput = renderMacroStepList;
 $("apply-remap").onclick = async () => {
   try {
-    if (!state.readAt) throw new Error("Lee el estado antes de escribir.");
+    if (!state.readAt) throw new Error(t("mustRead"));
     const physical = parseInt($("physical-key").value, 16);
     const usage = $("target-usage").value.replace(/\s/g, "").toLowerCase();
-    if (!/^[0-9a-f]{6}$/.test(usage)) throw new Error("El uso HID debe tener 6 caracteres hexadecimales.");
+    if (!/^[0-9a-f]{6}$/.test(usage)) throw new Error(t("invalidUsage"));
     await remap(physical, usage); await readAll(); log(`Remapeo aplicado a 0x${physical.toString(16)}.`);
   } catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
 };
-$("reset-key").onclick = () => {
-  const defaults = { "6c": "07e700", "6d": "070065" };
-  const physical = $("physical-key").value;
-  $("target-usage").value = defaults[physical] || "";
-  if (!$("target-usage").value) {
-    setNotice("No hay un valor original documentado para esta matriz; usa un uso HID explícito.", true);
+async function restoreLoadedProfile() {
+  if (!state.readAt) throw new Error(t("mustRead"));
+  if (!loadedProfile) throw new Error(t("loadFirst"));
+  const mappings = Object.entries(loadedProfile.mappings || {});
+  if (!mappings.length) throw new Error("La copia cargada no contiene asignaciones.");
+  const changes = mappingChanges(state.mappings, loadedProfile.mappings);
+  if (!changes.length) {
+    setNotice(t("restoreSame"));
+    log("Restauración omitida: no hay diferencias.");
     return;
   }
-  $("apply-remap").click();
+  const confirmed = await showRestoreDialog();
+  if (!confirmed) return;
+  const button = $("reset-key");
+  button.disabled = true;
+  $("restore-progress").max = changes.length;
+  try {
+    backupBeforeRestore();
+    for (const [index, [physical, usage]] of changes.entries()) {
+      if (!/^[0-9a-f]{6}$/i.test(usage)) throw new Error(`Uso HID inválido para 0x${physical}.`);
+      const result = await remap(parseInt(physical, 16), usage);
+      if (result.usage !== usage) throw new Error(`Verificación fallida para 0x${physical}.`);
+      $("restore-progress").value = index + 1;
+      $("restore-progress-label").textContent = `${index + 1} / ${changes.length}`;
+    }
+    await readAll();
+    setNotice(t("restored"));
+    log(`Perfil restaurado: ${changes.length} cambios aplicados y verificados. Copia descargada.`);
+  } finally {
+    button.disabled = !loadedProfile;
+  }
+}
+$("reset-key").onclick = () => {
+  restoreLoadedProfile().catch((e) => { setNotice(e.message, true); log(`ERROR: ${e.message}`); });
 };
 $("disable-key").onclick = () => { $("target-usage").value = "070000"; $("apply-remap").click(); };
 $("save-macro").onclick = async () => {
   try {
     if (!state.readAt) throw new Error("Lee el estado antes de escribir.");
-    const steps = parseMacroSteps($("macro-steps").value);
-    await saveMacro(Number($("macro-slot").value), parseInt($("macro-key").value, 16), $("macro-name").value, steps, Number($("macro-cycles").value));
-    await readAll(); log("Macro guardada en el perfil.");
+    const steps = parseMacroSteps($("macro-steps").value, HID_KEYS);
+    const slot = Number($("macro-slot").value);
+    const key = parseInt($("macro-key").value, 16);
+    const name = $("macro-name").value;
+    await saveMacro(slot, key, name, steps, Number($("macro-cycles").value));
+    state.macros = [...state.macros.filter((macro) => macro.slot !== slot), { slot, key, name, steps }];
+    renderMacros();
+    await readAll();
+    setNotice(t("macroSaved"));
+    log(t("macroSavedLog"));
   } catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
 };
 $("clear-macro").onclick = async () => {
-  try { await saveMacro(Number($("macro-slot").value), parseInt($("macro-key").value, 16), "", [], 1); await readAll(); log("Ranura de macro limpiada."); }
+  try {
+    if (!window.confirm(t("clearConfirm"))) return;
+    const slot = Number($("macro-slot").value);
+    const key = parseInt($("macro-key").value, 16);
+    await saveMacro(slot, key, "", [], 1);
+    state.macros = state.macros.filter((macro) => macro.slot !== slot);
+    renderMacros();
+    await readAll();
+    log(t("macroCleared"));
+  }
   catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
+};
+$("diagnostics").onclick = async () => {
+  try {
+    const info = await api("/api/diagnostics");
+    const deviceInfo = info.device ? `${info.device.productName} · PID 0x${info.device.productId.toString(16)}` : "No conectado";
+    $("diagnostics-output").innerHTML = [
+      `Transporte: ${info.transport}`,
+      `Estado: ${info.connected ? "conectado" : "desconectado"}`,
+      `Dispositivo: ${deviceInfo}`,
+      `VID: 0x${info.vendorId.toString(16)} · PIDs: ${info.supportedProductIds.map((id) => `0x${id.toString(16)}`).join(", ")}`,
+      `Página de configuración: 0x${info.configurationUsagePage.toString(16)}`,
+      `Informes: salida 0x${info.outputReport.toString(16)} · entrada 0x${info.inputReport.toString(16)}`
+    ].map((line) => `<div>${line}</div>`).join("");
+    $("diagnostics-card").classList.remove("hidden");
+  } catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
 };
 $("restore").onchange = async (event) => {
   try {
-    const imported = JSON.parse(await event.target.files[0].text());
+    const file = event.target.files[0];
+    if (!file) return;
+    const imported = JSON.parse(await file.text());
     if (!imported.mappings && !imported.macros) throw new Error("JSON no válido.");
-    log("Copia cargada en memoria. La restauración física requiere aplicar cada entrada explícitamente.");
+    loadedProfile = imported;
+    $("reset-key").disabled = !imported.mappings || !Object.keys(imported.mappings).length;
     if (imported.mappings) state.mappings = imported.mappings;
     renderMappings();
+    log(t("loaded"));
   } catch (e) { setNotice(e.message, true); log(`ERROR: ${e.message}`); }
 };
 fillSelects();
+applyLanguage(localStorage.getItem("configurator-language") || "es");
+$("language").onchange = () => {
+  applyLanguage($("language").value);
+  if (device) $("device-reports").textContent = currentLanguage === "en" ? "Native HID / page 0x8c" : "HID nativo / página 0x8c";
+};
