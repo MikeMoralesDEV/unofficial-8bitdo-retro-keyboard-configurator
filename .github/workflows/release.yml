@@ -98,5 +98,6 @@ jobs:
             "release/macos/8BitDoConfigurator-${GITHUB_REF_NAME}-macos.zip" \
             release/macos/README.md \
             release/macos/LICENSE \
+            --repo "$GITHUB_REPOSITORY" \
             --title "8BitDo Configurator $GITHUB_REF_NAME" \
             --generate-notes
