@@ -44,6 +44,24 @@ conecta el teclado directamente por USB y pon el selector en `OFF`.
 - Exportación/importación JSON de configuraciones.
 - Protección contra escribir si no se ha leído previamente el estado.
 
+## Qué permite este proyecto
+
+Además de ofrecer una interfaz local y transparente para el teclado, el
+proyecto permite trabajar con usos HID y macros de forma explícita:
+
+- Convertir `B / custom 1` en `Caps Lock`, una tecla de función o cualquier uso
+  HID de tres bytes.
+- Convertir `A / custom 2` en una tecla multimedia, desactivarla con
+  `070000` o restaurar su valor original documentado.
+- Crear una macro como `CTRL+C, delay:100, CTRL+V`, o controlar pulsación y
+  liberación por separado con `DOWN:A, delay:50, UP:A`.
+- Exportar la configuración a JSON antes de experimentar y conservar una
+  copia reproducible del perfil.
+
+Estas capacidades están pensadas para diagnóstico, recuperación y
+personalización técnica; no sustituyen las funciones oficiales de actualización
+de firmware.
+
 ## Tutorial de uso
 
 ### 1. Preparar el teclado
@@ -141,3 +159,12 @@ WebHID requiere Chrome/Edge y permiso explícito del usuario. El firmware puede
 rechazar comandos si el teclado no está conectado por USB, si el interruptor
 está encendido o si el perfil no está activo. Se recomienda probar primero con
 una tecla no crítica y conservar el JSON exportado.
+
+Los botones externos que estén conectados eléctricamente en paralelo a A o B
+no aparecen como dispositivos HID independientes: el teclado los interpreta
+como la misma entrada. Por tanto, cualquier remapeo o macro asignado a A/B
+también se ejecutará desde su botón externo correspondiente, pero no se pueden
+configurar por separado mediante software. Para independizarlos hace falta un
+controlador USB/HID separado (por ejemplo, un encoder de botones arcade o un
+microcontrolador) que envíe códigos distintos; después habría que añadir el
+soporte de ese dispositivo a la aplicación.
